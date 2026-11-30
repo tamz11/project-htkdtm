@@ -1,0 +1,121 @@
+﻿hotel,city,area,stars,rating,roomType,price,taxFee,totalPrice,observedDate,stayDate,isWeekend,guests,channel,cancellation,isOutlier,isSimulated,source,url,note
+Sofitel Legend Metropole,Hà Nội,Hoàn Kiếm,5,4.9,Deluxe,7260000,0,7260000,2026-11-30,2026-12-12,1,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Sofitel Legend Metropole,Hà Nội,Hoàn Kiếm,5,4.9,Suite,14090000,2184000,16274000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Sofitel Legend Metropole,Hà Nội,Hoàn Kiếm,5,4.9,Premium,9310000,1443000,10753000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Sofitel Legend Metropole,Hà Nội,Hoàn Kiếm,5,4.9,Deluxe,7120000,0,7120000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Sofitel Legend Metropole,Hà Nội,Hoàn Kiếm,5,4.9,Suite,12810000,0,12810000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Sofitel Legend Metropole,Hà Nội,Hoàn Kiếm,5,4.9,Premium,7810000,0,7810000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Lotte Hotel Hanoi,Hà Nội,Ba Đình,5,4.8,Superior,3350000,519000,3869000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Lotte Hotel Hanoi,Hà Nội,Ba Đình,5,4.8,Deluxe,4120000,639000,4759000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Lotte Hotel Hanoi,Hà Nội,Ba Đình,5,4.8,Suite,8160000,0,8160000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Lotte Hotel Hanoi,Hà Nội,Ba Đình,5,4.8,Superior,3090000,479000,3569000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Lotte Hotel Hanoi,Hà Nội,Ba Đình,5,4.8,Deluxe,4120000,639000,4759000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Lotte Hotel Hanoi,Hà Nội,Ba Đình,5,4.8,Suite,7250000,1124000,8374000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+InterContinental Hanoi Westlake,Hà Nội,Tây Hồ,5,4.8,Classic,4530000,0,4530000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+InterContinental Hanoi Westlake,Hà Nội,Tây Hồ,5,4.8,Deluxe,5020000,778000,5798000,2026-11-30,2026-12-12,1,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+InterContinental Hanoi Westlake,Hà Nội,Tây Hồ,5,4.8,Suite,9620000,0,9620000,2026-11-30,2026-12-12,1,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+InterContinental Hanoi Westlake,Hà Nội,Tây Hồ,5,4.8,Classic,3940000,0,3940000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+InterContinental Hanoi Westlake,Hà Nội,Tây Hồ,5,4.8,Deluxe,4650000,0,4650000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+InterContinental Hanoi Westlake,Hà Nội,Tây Hồ,5,4.8,Suite,8930000,0,8930000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+La Siesta Premium Hang Be,Hà Nội,Hoàn Kiếm,4,4.7,Superior,2060000,0,2060000,2026-11-30,2026-12-12,1,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+La Siesta Premium Hang Be,Hà Nội,Hoàn Kiếm,4,4.7,Deluxe,2360000,0,2360000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+La Siesta Premium Hang Be,Hà Nội,Hoàn Kiếm,4,4.7,Suite,4400000,682000,5082000,2026-11-30,2026-12-12,1,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+La Siesta Premium Hang Be,Hà Nội,Hoàn Kiếm,4,4.7,Superior,1680000,0,1680000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+La Siesta Premium Hang Be,Hà Nội,Hoàn Kiếm,4,4.7,Deluxe,2320000,0,2320000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+La Siesta Premium Hang Be,Hà Nội,Hoàn Kiếm,4,4.7,Suite,3710000,575000,4285000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Apricot Hotel,Hà Nội,Hoàn Kiếm,5,4.6,Deluxe,3700000,574000,4274000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Apricot Hotel,Hà Nội,Hoàn Kiếm,5,4.6,Premium,4560000,0,4560000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Apricot Hotel,Hà Nội,Hoàn Kiếm,5,4.6,Suite,7230000,1121000,8351000,2026-11-30,2026-12-12,1,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Apricot Hotel,Hà Nội,Hoàn Kiếm,5,4.6,Deluxe,3360000,0,3360000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Apricot Hotel,Hà Nội,Hoàn Kiếm,5,4.6,Premium,4030000,625000,4655000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Apricot Hotel,Hà Nội,Hoàn Kiếm,5,4.6,Suite,6250000,969000,7219000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+InterContinental Danang Sun Peninsula,Đà Nẵng,Sơn Trà,5,4.9,Classic,7980000,1237000,9217000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+InterContinental Danang Sun Peninsula,Đà Nẵng,Sơn Trà,5,4.9,Deluxe,9160000,1420000,10580000,2026-11-30,2026-12-12,1,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+InterContinental Danang Sun Peninsula,Đà Nẵng,Sơn Trà,5,4.9,Suite,18780000,2911000,21691000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+InterContinental Danang Sun Peninsula,Đà Nẵng,Sơn Trà,5,4.9,Classic,7290000,0,7290000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+InterContinental Danang Sun Peninsula,Đà Nẵng,Sơn Trà,5,4.9,Deluxe,8730000,0,8730000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+InterContinental Danang Sun Peninsula,Đà Nẵng,Sơn Trà,5,4.9,Suite,16430000,0,16430000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Hyatt Regency Danang Resort,Đà Nẵng,Ngũ Hành Sơn,5,4.8,Superior,4010000,0,4010000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Hyatt Regency Danang Resort,Đà Nẵng,Ngũ Hành Sơn,5,4.8,Deluxe,4750000,736000,5486000,2026-11-30,2026-12-12,1,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Hyatt Regency Danang Resort,Đà Nẵng,Ngũ Hành Sơn,5,4.8,Suite,8340000,1293000,9633000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Hyatt Regency Danang Resort,Đà Nẵng,Ngũ Hành Sơn,5,4.8,Superior,3650000,566000,4216000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Hyatt Regency Danang Resort,Đà Nẵng,Ngũ Hành Sơn,5,4.8,Deluxe,4540000,704000,5244000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Hyatt Regency Danang Resort,Đà Nẵng,Ngũ Hành Sơn,5,4.8,Suite,7560000,0,7560000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Furama Resort Danang,Đà Nẵng,Ngũ Hành Sơn,5,4.7,Deluxe,3920000,608000,4528000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Furama Resort Danang,Đà Nẵng,Ngũ Hành Sơn,5,4.7,Ocean View,4790000,0,4790000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Furama Resort Danang,Đà Nẵng,Ngũ Hành Sơn,5,4.7,Suite,7530000,0,7530000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Furama Resort Danang,Đà Nẵng,Ngũ Hành Sơn,5,4.7,Deluxe,3740000,580000,4320000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Furama Resort Danang,Đà Nẵng,Ngũ Hành Sơn,5,4.7,Ocean View,4710000,730000,5440000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Furama Resort Danang,Đà Nẵng,Ngũ Hành Sơn,5,4.7,Suite,6170000,956000,7126000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+TIA Wellness Resort,Đà Nẵng,Ngũ Hành Sơn,5,4.9,Pool Villa,14780000,2291000,17071000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+TIA Wellness Resort,Đà Nẵng,Ngũ Hành Sơn,5,4.9,Ocean View,11430000,1772000,13202000,2026-11-30,2026-12-12,1,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+TIA Wellness Resort,Đà Nẵng,Ngũ Hành Sơn,5,4.9,Suite,15410000,0,15410000,2026-11-30,2026-12-12,1,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+TIA Wellness Resort,Đà Nẵng,Ngũ Hành Sơn,5,4.9,Pool Villa,13390000,0,13390000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+TIA Wellness Resort,Đà Nẵng,Ngũ Hành Sơn,5,4.9,Ocean View,9820000,0,9820000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+TIA Wellness Resort,Đà Nẵng,Ngũ Hành Sơn,5,4.9,Suite,14880000,2306000,17186000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Da Nang Riverside Boutique Hotel,Đà Nẵng,Hải Châu,2,4.5,Superior,1450000,0,1450000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Da Nang Riverside Boutique Hotel,Đà Nẵng,Hải Châu,2,4.5,Deluxe,1820000,0,1820000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Da Nang Riverside Boutique Hotel,Đà Nẵng,Hải Châu,2,4.5,Suite,3480000,0,3480000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Da Nang Riverside Boutique Hotel,Đà Nẵng,Hải Châu,2,4.5,Superior,1210000,0,1210000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Da Nang Riverside Boutique Hotel,Đà Nẵng,Hải Châu,2,4.5,Deluxe,1720000,267000,1987000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Da Nang Riverside Boutique Hotel,Đà Nẵng,Hải Châu,2,4.5,Suite,2920000,0,2920000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Park Hyatt Saigon,TP. Hồ Chí Minh,Quận 1,5,4.9,Park,7920000,1228000,9148000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Park Hyatt Saigon,TP. Hồ Chí Minh,Quận 1,5,4.9,Deluxe,8480000,0,8480000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Park Hyatt Saigon,TP. Hồ Chí Minh,Quận 1,5,4.9,Suite,13660000,0,13660000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Park Hyatt Saigon,TP. Hồ Chí Minh,Quận 1,5,4.9,Park,7240000,0,7240000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Park Hyatt Saigon,TP. Hồ Chí Minh,Quận 1,5,4.9,Deluxe,7300000,0,7300000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Park Hyatt Saigon,TP. Hồ Chí Minh,Quận 1,5,4.9,Suite,11980000,1857000,13837000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+The Reverie Saigon,TP. Hồ Chí Minh,Quận 1,5,4.8,Deluxe,6660000,0,6660000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+The Reverie Saigon,TP. Hồ Chí Minh,Quận 1,5,4.8,Grand Deluxe,8480000,1314000,9794000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+The Reverie Saigon,TP. Hồ Chí Minh,Quận 1,5,4.8,Suite,12770000,1979000,14749000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+The Reverie Saigon,TP. Hồ Chí Minh,Quận 1,5,4.8,Deluxe,6020000,0,6020000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+The Reverie Saigon,TP. Hồ Chí Minh,Quận 1,5,4.8,Grand Deluxe,8040000,0,8040000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+The Reverie Saigon,TP. Hồ Chí Minh,Quận 1,5,4.8,Suite,11980000,0,11980000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Caravelle Saigon,TP. Hồ Chí Minh,Quận 1,5,4.6,Signature,3470000,538000,4008000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Caravelle Saigon,TP. Hồ Chí Minh,Quận 1,5,4.6,Deluxe,3540000,0,3540000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Caravelle Saigon,TP. Hồ Chí Minh,Quận 1,5,4.6,Suite,6520000,1011000,7531000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Caravelle Saigon,TP. Hồ Chí Minh,Quận 1,5,4.6,Signature,3000000,0,3000000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Caravelle Saigon,TP. Hồ Chí Minh,Quận 1,5,4.6,Deluxe,3240000,0,3240000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Caravelle Saigon,TP. Hồ Chí Minh,Quận 1,5,4.6,Suite,6090000,944000,7034000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Mia Saigon Luxury Boutique,TP. Hồ Chí Minh,Thủ Đức,5,4.8,Deluxe,4720000,732000,5452000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Mia Saigon Luxury Boutique,TP. Hồ Chí Minh,Thủ Đức,5,4.8,River View,6010000,0,6010000,2026-11-30,2026-12-12,1,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Mia Saigon Luxury Boutique,TP. Hồ Chí Minh,Thủ Đức,5,4.8,Suite,8440000,0,8440000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Mia Saigon Luxury Boutique,TP. Hồ Chí Minh,Thủ Đức,5,4.8,Deluxe,4290000,665000,4955000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Mia Saigon Luxury Boutique,TP. Hồ Chí Minh,Thủ Đức,5,4.8,River View,5050000,783000,5833000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Mia Saigon Luxury Boutique,TP. Hồ Chí Minh,Thủ Đức,5,4.8,Suite,7950000,0,7950000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Saigon Central Business Hotel,TP. Hồ Chí Minh,Quận 1,3,4.5,Superior,2520000,0,2520000,2026-11-30,2026-12-12,1,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Saigon Central Business Hotel,TP. Hồ Chí Minh,Quận 1,3,4.5,Deluxe,3140000,0,3140000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Saigon Central Business Hotel,TP. Hồ Chí Minh,Quận 1,3,4.5,Executive,3820000,0,3820000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Saigon Central Business Hotel,TP. Hồ Chí Minh,Quận 1,3,4.5,Superior,2280000,353000,2633000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Saigon Central Business Hotel,TP. Hồ Chí Minh,Quận 1,3,4.5,Deluxe,2900000,450000,3350000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Saigon Central Business Hotel,TP. Hồ Chí Minh,Quận 1,3,4.5,Executive,3620000,0,3620000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Six Senses Ninh Van Bay,Nha Trang,Vịnh Ninh Vân,5,4.9,Hill Top Villa,14690000,0,14690000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Six Senses Ninh Van Bay,Nha Trang,Vịnh Ninh Vân,5,4.9,Pool Villa,16700000,0,16700000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Six Senses Ninh Van Bay,Nha Trang,Vịnh Ninh Vân,5,4.9,Water Villa,20290000,0,20290000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Six Senses Ninh Van Bay,Nha Trang,Vịnh Ninh Vân,5,4.9,Hill Top Villa,13010000,0,13010000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Six Senses Ninh Van Bay,Nha Trang,Vịnh Ninh Vân,5,4.9,Pool Villa,15840000,0,15840000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Six Senses Ninh Van Bay,Nha Trang,Vịnh Ninh Vân,5,4.9,Water Villa,17860000,0,17860000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Amiana Resort Nha Trang,Nha Trang,Vĩnh Hòa,5,4.7,Deluxe,3640000,564000,4204000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Amiana Resort Nha Trang,Nha Trang,Vĩnh Hòa,5,4.7,Ocean View,4340000,0,4340000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Amiana Resort Nha Trang,Nha Trang,Vĩnh Hòa,5,4.7,Villa,5290000,820000,6110000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 3 ngày,True,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Amiana Resort Nha Trang,Nha Trang,Vĩnh Hòa,5,4.7,Deluxe,3260000,505000,3765000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Amiana Resort Nha Trang,Nha Trang,Vĩnh Hòa,5,4.7,Ocean View,4240000,0,4240000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Amiana Resort Nha Trang,Nha Trang,Vĩnh Hòa,5,4.7,Villa,5070000,0,5070000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Vinpearl Resort & Spa Hạ Long,Hạ Long,Đảo Rều,5,4.6,Deluxe,3280000,508000,3788000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Vinpearl Resort & Spa Hạ Long,Hạ Long,Đảo Rều,5,4.6,Ocean View,4080000,0,4080000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Vinpearl Resort & Spa Hạ Long,Hạ Long,Đảo Rều,5,4.6,Suite,5560000,0,5560000,2026-11-30,2026-12-12,1,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Vinpearl Resort & Spa Hạ Long,Hạ Long,Đảo Rều,5,4.6,Deluxe,3000000,0,3000000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Vinpearl Resort & Spa Hạ Long,Hạ Long,Đảo Rều,5,4.6,Ocean View,3400000,0,3400000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Vinpearl Resort & Spa Hạ Long,Hạ Long,Đảo Rều,5,4.6,Suite,4870000,0,4870000,2026-11-30,2026-12-15,0,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Legacy Yên Tử - MGallery,Hạ Long,Uông Bí,4,4.7,Superior,2020000,0,2020000,2026-11-30,2026-12-12,1,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Legacy Yên Tử - MGallery,Hạ Long,Uông Bí,4,4.7,Deluxe,2840000,0,2840000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Legacy Yên Tử - MGallery,Hạ Long,Uông Bí,4,4.7,Suite,4850000,0,4850000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+Legacy Yên Tử - MGallery,Hạ Long,Uông Bí,4,4.7,Superior,1870000,290000,2160000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Legacy Yên Tử - MGallery,Hạ Long,Uông Bí,4,4.7,Deluxe,2290000,0,2290000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+Legacy Yên Tử - MGallery,Hạ Long,Uông Bí,4,4.7,Suite,4000000,620000,4620000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+JW Marriott Phu Quoc Emerald Bay,Phú Quốc,An Thới,5,4.9,Emerald Bay,7560000,0,7560000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+JW Marriott Phu Quoc Emerald Bay,Phú Quốc,An Thới,5,4.9,Deluxe,6970000,0,6970000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 3 ngày,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+JW Marriott Phu Quoc Emerald Bay,Phú Quốc,An Thới,5,4.9,Suite,11680000,0,11680000,2026-11-30,2026-12-12,1,2,Mô phỏng,Miễn phí hủy trước 24h,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - cuối tuần
+JW Marriott Phu Quoc Emerald Bay,Phú Quốc,An Thới,5,4.9,Emerald Bay,7000000,0,7000000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+JW Marriott Phu Quoc Emerald Bay,Phú Quốc,An Thới,5,4.9,Deluxe,6060000,939000,6999000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
+JW Marriott Phu Quoc Emerald Bay,Phú Quốc,An Thới,5,4.9,Suite,10070000,1561000,11631000,2026-11-30,2026-12-15,0,2,Mô phỏng,Không hoàn tiền,False,1,Dữ liệu mô phỏng,,Dữ liệu mô phỏng - ngày thường
