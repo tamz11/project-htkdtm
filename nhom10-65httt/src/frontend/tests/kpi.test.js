@@ -1,0 +1,128 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { businessMetrics, hotels, monthlyMetrics, months, priceRecords } from '../src/data.js';
+import {
+  buildCsvContent,
+  calculateAdr,
+  calculateOccupancy,
+  calculateRevpar,
+  calculateRevparFromAdr,
+  calculateRevenueGrowth,
+  compactMoney,
+  filterPriceRecords,
+  getDashboardSummary,
+  money,
+  parseImportedPriceRows,
+  rankHotelsByRevpar,
+  revenueLabel,
+} from '../src/kpiAnalytics.js';
+
+test('tính toán đúng các chỉ số KPI cốt lõi (ADR, Occupancy, RevPAR, Growth)', () => {
+  assert.equal(calculateAdr(300000000, 100), 3000000);
+  assert.equal(calculateAdr(300000000, 0), 0);
+
+  assert.equal(calculateOccupancy(75, 100), 75);
+  assert.equal(calculateOccupancy(120, 100), 100);
+  assert.equal(calculateOccupancy(10, 0), 0);
+
+  assert.equal(calculateRevpar(225000000, 100), 2250000);
+  assert.equal(calculateRevpar(225000000, 0), 0);
+  assert.equal(calculateRevparFromAdr(3000000, 75), 2250000);
+
+  assert.equal(Math.round(calculateRevenueGrowth(4.0, 5.0)), 25);
+  assert.equal(calculateRevenueGrowth(0, 5.0), 0);
+});
+
+test('định dạng tiền tệ và nhãn hiển thị KPI đúng chuẩn Việt Nam', () => {
+  assert.match(money(2500000), /2[.,]500[.,]000/);
+  assert.equal(compactMoney(2500000), '2.5 tr');
+  assert.equal(revenueLabel(12.34), '12.3 tỷ');
+});
+
+test('tổng hợp Dashboard theo các khoảng thời gian 3 tháng, 6 tháng và 12 tháng', () => {
+  const summary12 = getDashboardSummary(monthlyMetrics, priceRecords, hotels, '12 tháng qua');
+  const summary6 = getDashboardSummary(monthlyMetrics, priceRecords, hotels, '6 tháng qua');
+  const summary3 = getDashboardSummary(monthlyMetrics, priceRecords, hotels, '3 tháng qua');
+
+  assert.equal(summary12.count, 12);
+  assert.equal(summary6.count, 6);
+  assert.equal(summary3.count, 3);
+  assert.equal(summary3.chartData.length, 3);
+
+  assert.ok(summary12.totalRevenue > summary6.totalRevenue);
+  assert.ok(summary6.totalRevenue > summary3.totalRevenue);
+  assert.equal(summary12.topHotels.length, 10);
+  assert.ok(summary12.topHotels[0].price >= summary12.topHotels[9].price);
+
+  const segmentTotal = summary12.segmentData.reduce((sum, item) => sum + item.value, 0);
+  assert.equal(segmentTotal, 100);
+});
+
+test('bộ lọc giá phòng hoạt động chính xác theo khu vực, hạng sao, khoảng giá và từ khóa', () => {
+  const hanoi5Star = filterPriceRecords(priceRecords, {
+    city: 'Hà Nội',
+    stars: '5 sao',
+  });
+  assert.ok(hanoi5Star.length > 0);
+  assert.ok(hanoi5Star.every((r) => r.city === 'Hà Nội' && r.stars === 5));
+
+  const ranged = filterPriceRecords(priceRecords, {
+    room: 'Suite',
+    minPrice: '5000000',
+    maxPrice: '10000000',
+  });
+  assert.ok(ranged.length > 0);
+  assert.ok(ranged.every((r) => r.roomType === 'Suite' && r.price >= 5000000 && r.price <= 10000000));
+
+  const searched = filterPriceRecords(priceRecords, { search: 'metropole' });
+  assert.equal(searched.length, 12);
+  assert.ok(searched.every((r) => r.hotel.includes('Metropole')));
+
+  const empty = filterPriceRecords(priceRecords, { search: 'khong-ton-tai-xyz' });
+  assert.equal(empty.length, 0);
+});
+
+test('xếp hạng RevPAR sắp xếp giảm dần và giới hạn đúng số lượng', () => {
+  const top5 = rankHotelsByRevpar(businessMetrics, 5);
+  assert.equal(top5.length, 5);
+  for (let i = 1; i < top5.length; i += 1) {
+    assert.ok(top5[i - 1].revpar >= top5[i].revpar);
+  }
+});
+
+test('phân tích dữ liệu nhập CSV/Excel hỗ trợ cột tiếng Anh, tiếng Việt và bắt lỗi hợp lệ', () => {
+  const imported = parseImportedPriceRows(
+    [
+      ['Khách sạn', 'Loại phòng', 'Giá', 'Ngày'],
+      ['Sofitel Legend Metropole', 'Suite', '8,500,000 đ', '2025-07-20'],
+      ['Khách sạn không tồn tại', 'Deluxe', '2000000', '2025-07-20'],
+      ['Lotte Hotel Hanoi', 'Deluxe', '-100', '2025-07-20'],
+    ],
+    hotels,
+    months,
+    'test.csv',
+  );
+
+  assert.equal(imported.length, 1);
+  assert.equal(imported[0].hotelId, 1);
+  assert.equal(imported[0].price, 8500000);
+  assert.equal(imported[0].month, 'T.07');
+  assert.equal(imported[0].source, 'test.csv');
+
+  assert.throws(
+    () => parseImportedPriceRows([['hotel', 'price'], ['Apricot Hotel', '3000000']], hotels, months),
+    /Thiếu cột bắt buộc/,
+  );
+
+  assert.throws(
+    () => parseImportedPriceRows([['hotel', 'roomType', 'price'], ['Unknown', 'Deluxe', '3000000']], hotels, months),
+    /Không có dòng hợp lệ/,
+  );
+});
+
+test('tạo nội dung CSV có UTF-8 BOM và escape dấu ngoặc kép đúng chuẩn', () => {
+  const csv = buildCsvContent([{ hotel: 'Hotel "A"', price: 2500000 }]);
+  assert.ok(csv.startsWith('\ufeffhotel,price\r\n'));
+  assert.ok(csv.includes('"Hotel ""A""","2500000"'));
+  assert.equal(buildCsvContent([]), '');
+});

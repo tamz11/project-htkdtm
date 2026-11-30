@@ -10,10 +10,17 @@ import {
   Tooltip, XAxis, YAxis,
 } from 'recharts';
 import { businessMetrics, cities, hotels, monthlyMetrics, months, priceRecords, roomTypes } from './data';
-
-const money = (value) => new Intl.NumberFormat('vi-VN').format(value || 0);
-const compactMoney = (value) => `${(value / 1000000).toFixed(1)} tr`;
-const revenueLabel = (value) => `${value.toFixed(1)} tỷ`;
+import {
+  buildCsvContent,
+  calculateRevenueGrowth,
+  compactMoney,
+  filterPriceRecords,
+  getDashboardSummary,
+  money,
+  parseImportedPriceRows,
+  rankHotelsByRevpar,
+  revenueLabel,
+} from './kpiAnalytics';
 const NAV = [
   { label: 'Tổng quan', path: '/', icon: LayoutDashboard },
   { label: 'Phân tích giá phòng', path: '/prices', icon: TrendingUp },
@@ -105,24 +112,19 @@ function ChartTooltip({ active, payload, label, currency = true }) {
 function ChartLegend({ entries }) { return <div className="chart-legend">{entries.map(([color, label]) => <span key={label}><i style={{ background: color }} />{label}</span>)}</div>; }
 
 function Dashboard({ period }) {
-  const count = period === '3 tháng qua' ? 3 : period === '6 tháng qua' ? 6 : 12;
-  const chartData = monthlyMetrics.slice(-count);
-  const pricesForPeriod = priceRecords.filter((item) => item.monthIndex >= 12 - count);
-  const avgPrice = Math.round(pricesForPeriod.reduce((sum, item) => sum + item.price, 0) / pricesForPeriod.length);
-  const totalRevenue = chartData.reduce((sum, item) => sum + item.revenue, 0);
-  const segmentData = [5, 4, 3, 2].map((stars, index) => ({
-    name: `${stars} sao`,
-    value: Math.round(hotels.filter((hotel) => hotel.stars === stars).length / hotels.length * 100),
-    color: ['#3569e8', '#6ca6f5', '#b7d3fa', '#dce7fa'][index],
-  })).filter((segment) => segment.value > 0);
-  const topHotels = [...hotels].sort((a, b) => b.base - a.base).slice(0, 10).map((hotel) => ({ hotel: hotel.name.split(' ').slice(0, 2).join(' '), price: Math.round(hotel.base / 10000) / 100 }));
+  const { count, chartData, avgPrice, totalRevenue, avgOccupancy, avgRevpar, segmentData, topHotels } = getDashboardSummary(
+    monthlyMetrics,
+    priceRecords,
+    hotels,
+    period,
+  );
   const kpis = [
     { label: 'Tổng khách sạn', value: '20', unit: 'khách sạn', change: '+2 khách sạn', icon: Building2, color: 'blue' },
     { label: 'Loại phòng', value: '5', unit: 'phân loại', change: '+1 loại phòng', icon: TableProperties, color: 'violet' },
     { label: 'Giá phòng trung bình', value: compactMoney(avgPrice), unit: 'VNĐ / đêm', change: '+8,2%', icon: TrendingUp, color: 'cyan' },
     { label: 'Doanh thu phòng', value: revenueLabel(totalRevenue), unit: 'VNĐ · demo', change: '+12,4%', icon: FileBarChart2, color: 'green' },
-    { label: 'Công suất phòng', value: `${Math.round(chartData.reduce((s, d) => s + d.occupancy, 0) / count)}%`, unit: 'trung bình', change: '+3,1%', icon: Users, color: 'orange' },
-    { label: 'RevPAR', value: compactMoney(Math.round(chartData.reduce((s, d) => s + d.revpar, 0) / count)), unit: 'VNĐ · demo', change: '+6,7%', icon: Target, color: 'pink' },
+    { label: 'Công suất phòng', value: `${avgOccupancy}%`, unit: 'trung bình', change: '+3,1%', icon: Users, color: 'orange' },
+    { label: 'RevPAR', value: compactMoney(avgRevpar), unit: 'VNĐ · demo', change: '+6,7%', icon: Target, color: 'pink' },
   ];
   return <>
     <PageHeading eyebrow="TỔNG QUAN KINH DOANH" title="Chào buổi sáng, Admin" description="Đây là những gì đang diễn ra với danh mục khách sạn của bạn." action={<button className="button button-outline" onClick={() => window.print()}><Download size={15} />Xuất tổng quan</button>} />
@@ -146,14 +148,10 @@ function PriceAnalysis() {
   const [maxPrice, setMaxPrice] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
-  const filtered = useMemo(() => priceRecords.filter((row) =>
-    (city === 'Tất cả' || row.city === city) &&
-    (stars === 'Tất cả' || `${row.stars} sao` === stars) &&
-    (room === 'Tất cả' || row.roomType === room) &&
-    (month === 'Tất cả' || row.month === month) &&
-    (minPrice === '' || row.price >= Number(minPrice)) &&
-    (maxPrice === '' || row.price <= Number(maxPrice)) &&
-    row.hotel.toLowerCase().includes(search.toLowerCase())), [city, stars, room, month, minPrice, maxPrice, search]);
+  const filtered = useMemo(
+    () => filterPriceRecords(priceRecords, { city, stars, room, month, minPrice, maxPrice, search }),
+    [city, stars, room, month, minPrice, maxPrice, search],
+  );
   const byMonth = months.map((month, index) => { const rows = filtered.filter((row) => row.monthIndex === index); return { month, price: rows.length ? Math.round(rows.reduce((sum, row) => sum + row.price, 0) / rows.length) : 0 }; });
   const byCity = cities.map((name) => { const rows = filtered.filter((row) => row.city === name); return { city: name.replace('TP. Hồ Chí Minh', 'TP.HCM'), price: rows.length ? Math.round(rows.reduce((sum, row) => sum + row.price, 0) / rows.length) : 0 }; });
   const rows = filtered.slice((page - 1) * 10, page * 10);
@@ -176,7 +174,7 @@ function RevenueAnalysis() {
   const colors = ['#3268e9', '#5a84ef', '#80a3f4', '#adc4f8', '#d2defb'];
   const totalRevenue = monthlyMetrics.reduce((sum, item) => sum + item.revenue, 0);
   const averageRevenue = totalRevenue / monthlyMetrics.length;
-  const growth = (monthlyMetrics[monthlyMetrics.length - 1].revenue / monthlyMetrics[0].revenue - 1) * 100;
+  const growth = calculateRevenueGrowth(monthlyMetrics[0].revenue, monthlyMetrics[monthlyMetrics.length - 1].revenue);
   const leadingHotel = [...businessMetrics].sort((a, b) => b.revenue - a.revenue)[0];
   return <>
     <PageHeading eyebrow="PHÂN TÍCH DOANH THU" title="Tổng quan doanh thu" description="Theo dõi nguồn thu và tốc độ tăng trưởng trên toàn danh mục khách sạn." action={<button className="button button-outline" onClick={() => exportCsv(monthlyMetrics, 'hotel-bi-doanh-thu.csv')}><Download size={15} />Xuất báo cáo</button>} />
@@ -191,7 +189,7 @@ function RevenueAnalysis() {
 function Metric({ label, value, note, positive }) { return <div className="metric-card"><span>{label}</span><b>{value}</b><small className={positive ? 'positive' : ''}>{positive && <ArrowUpRight size={13} />}{note}</small></div>; }
 
 function Performance() {
-  const ranked = [...businessMetrics].sort((a, b) => b.revpar - a.revpar);
+  const ranked = rankHotelsByRevpar(businessMetrics, businessMetrics.length);
   const average = (key) => Math.round(monthlyMetrics.reduce((sum, month) => sum + month[key], 0) / monthlyMetrics.length);
   const totalRevenue = monthlyMetrics.reduce((sum, month) => sum + month.revenue, 0);
   return <>
@@ -309,31 +307,7 @@ function DataManagement({ notify }) {
         const text = await file.text();
         rows = text.split(/\r?\n/).filter(Boolean).map((line) => line.split(',').map((field) => field.trim().replace(/^"|"$/g, '')));
       }
-      if (!rows.length) throw new Error('Tệp không có dữ liệu.');
-      const headers = rows[0].map((cell) => String(cell ?? '').trim().toLowerCase());
-      const columnIndex = (names) => headers.findIndex((header) => names.some((name) => header.includes(name)));
-      const hotelColumn = columnIndex(['hotel', 'khách sạn', 'khach san']);
-      const roomColumn = columnIndex(['roomtype', 'room type', 'loại phòng', 'loai phong']);
-      const priceColumn = columnIndex(['price', 'giá', 'gia']);
-      const dateColumn = columnIndex(['date', 'ngày', 'ngay']);
-      if (hotelColumn < 0 || roomColumn < 0 || priceColumn < 0) {
-        throw new Error('Thiếu cột bắt buộc. Cần có: hotel, roomType, price; date là tùy chọn.');
-      }
-      const imported = rows.slice(1).map((cells, index) => {
-        const hotelName = String(cells[hotelColumn] ?? '').trim();
-        const roomType = String(cells[roomColumn] ?? '').trim();
-        const rawPrice = cells[priceColumn];
-        const rawDate = dateColumn < 0 ? '' : cells[dateColumn];
-        const date = rawDate instanceof Date
-          ? rawDate.toISOString().slice(0, 10)
-          : String(rawDate || '2025-01-15').trim();
-        const hotel = hotels.find((item) => item.name.toLowerCase() === hotelName.toLowerCase());
-        const price = typeof rawPrice === 'number' ? rawPrice : Number(String(rawPrice ?? '').replace(/[^\d-]/g, ''));
-        if (!hotel || !Number.isFinite(price) || price <= 0) return null;
-        const monthIndex = Math.max(0, Number(date.match(/^\d{4}-(\d{2})/)?.[1] || 1) - 1);
-        return { id: `import-${Date.now()}-${index}`, hotelId: hotel.id, hotel: hotel.name, city: hotel.city, area: hotel.area, stars: hotel.stars, roomType: roomType || 'Deluxe', price, date, source: file.name, month: months[monthIndex] || 'T.01', monthIndex };
-      }).filter(Boolean);
-      if (!imported.length) throw new Error('Không có dòng hợp lệ. Tên khách sạn phải trùng với danh mục demo và giá phải lớn hơn 0.');
+      const imported = parseImportedPriceRows(rows, hotels, months, file.name);
       setData((value) => [...imported, ...value]);
       setPage(1);
       notify(`Đã nhập ${imported.length} bản ghi từ ${file.name}`);
@@ -370,10 +344,9 @@ function Pagination({ page, total, onChange }) {
   return <div className="pagination"><span>Hiển thị <b>{total ? (page - 1) * 10 + 1 : 0}–{Math.min(page * 10, total)}</b> trên <b>{total}</b> bản ghi</span><div><button disabled={page <= 1} onClick={() => onChange(Math.max(1, page - 1))} aria-label="Trang trước"><ChevronLeft size={16} /></button><span>Trang {page} / {pages}</span><button disabled={page >= pages} onClick={() => onChange(Math.min(pages, page + 1))} aria-label="Trang sau"><ChevronRight size={16} /></button></div></div>;
 }
 function exportCsv(rows, filename) {
-  if (!rows.length) return;
-  const keys = Object.keys(rows[0]);
-  const csv = [keys.join(','), ...rows.map((row) => keys.map((key) => `"${String(row[key] ?? '').replaceAll('"', '""')}"`).join(','))].join('\r\n');
-  const blob = new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8;' });
+  const content = buildCsvContent(rows);
+  if (!content) return;
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url; anchor.download = filename; anchor.click();
