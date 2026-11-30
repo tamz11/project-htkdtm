@@ -6,9 +6,23 @@ Thư mục phục vụ nhiệm vụ: thu thập dữ liệu khách sạn, khảo
 
 - `data_sources.md`: khảo sát và danh mục nguồn dữ liệu.
 - `data_dictionary.md`: từ điển dữ liệu cho bảng giá phòng thu thập.
-- `raw/price_collection_template.csv`: mẫu ghi nhận giá phòng quan sát.
-- `raw/`: dữ liệu thô, giữ nguyên bản gốc.
-- `processed/`: dữ liệu đã làm sạch (bổ sung sau).
+- `raw/price_collection.xlsx`: mẫu ghi nhận giá phòng quan sát thực tế (20 khách sạn × 3 loại phòng × 2 ngày lưu trú).
+- `raw/price_collection_simulated.xlsx`: **dữ liệu mô phỏng** (isSimulated = 1), dùng tạm để kiểm thử quy trình khi chưa có giá thực tế.
+- `scripts/generate_simulated.py`: sinh dữ liệu mô phỏng, giả định ghi trong sheet `gia_dinh_mo_phong`.
+- `scripts/preprocess.py`: làm sạch, chuẩn hóa, loại trùng, gắn cờ giá bất thường.
+- `processed/`: kết quả sau tiền xử lý (`price_records.csv`, `import_prices.csv`, `hotels.csv`, `cleaning_log.md`).
+
+## Trạng thái dữ liệu
+
+Dữ liệu trong `processed/` hiện là **dữ liệu mô phỏng**, chưa phải giá thu thập thực tế. Không trình bày các số liệu này như giá thực của khách sạn (Đề cương mục 3.3). Khi đã điền giá thực tế vào `raw/price_collection.xlsx`, chạy lại `preprocess.py` để thay thế.
+
+## Chạy
+
+```bash
+pip install pandas openpyxl
+python scripts/generate_simulated.py   # sinh dữ liệu mô phỏng
+python scripts/preprocess.py           # tiền xử lý
+```
 
 ## Quy trình
 

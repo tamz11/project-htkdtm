@@ -17,6 +17,7 @@
 | cancellation | Điều kiện hủy | Text | | Có | fact_price.cancellation_policy |
 | url | Đường dẫn trang đã xem | Text | | Không | |
 | note | Ghi chú | Text | | Không | |
+| isSimulated | 1 = dữ liệu mô phỏng, 0 = thu thập thực tế | Số nguyên | 0/1 | Có | fact_price.is_simulated |
 
 ## Quy tắc chất lượng dự kiến
 
