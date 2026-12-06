@@ -1,0 +1,12 @@
+{
+  "name": "hotel-bi-ingestion",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "ingest": "node ingest-prices.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.57.0",
+    "dotenv": "^16.4.7"
+  }
+}

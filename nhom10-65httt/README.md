@@ -50,4 +50,34 @@ Truy cập URL Vite hiển thị trong Terminal (thông thường là `http://lo
 
 ## 8. Lưu ý về dữ liệu
 
-Toàn bộ số liệu được tạo tự động để minh họa giao diện và chức năng học tập; không phải dữ liệu kinh doanh hoặc giá phòng hiện hành. Doanh thu, ADR, công suất và RevPAR là các chỉ số mô phỏng, không được xem là số liệu thực tế. Dữ liệu chỉnh sửa/import hiện được lưu trong bộ nhớ trình duyệt và sẽ trở về dữ liệu mẫu ban đầu khi tải lại trang. Tích hợp cơ sở dữ liệu/API chưa được cấu hình. Tệp nhập cần có các cột `hotel`, `roomType`, `price` (có thể dùng tên cột tiếng Việt tương đương); `date` là tùy chọn. Tên khách sạn phải khớp với danh mục demo.
+Khi chưa cấu hình Supabase, ứng dụng dùng bộ dữ liệu demo trong `src/frontend/src/data.js`. Doanh thu, ADR, công suất và RevPAR luôn là chỉ số mô phỏng; không xem là số liệu kinh doanh thực tế. Khi cấu hình Supabase, danh sách khách sạn và snapshot giá phòng được đọc từ database; các KPI vận hành vẫn được gắn nhãn demo.
+
+## 9. Kết nối Supabase
+
+1. Tạo project PostgreSQL trên Supabase.
+2. Mở SQL Editor và chạy `src/database/supabase/schema.sql`.
+3. Thêm các khách sạn được phép phân tích vào bảng `hotels`. Tên khách sạn trong dữ liệu nhập cần khớp với tên trong bảng.
+4. Sao chép `src/frontend/.env.example` thành `src/frontend/.env.local`, rồi điền Project URL và publishable/anon key từ Supabase.
+5. Khởi động lại Vite sau khi cấu hình biến môi trường:
+
+   ```powershell
+   cd .\nhom10-65httt\src\frontend
+   npm install
+   npm run dev
+   ```
+
+Khi có các biến môi trường hợp lệ, trang đọc dữ liệu khách sạn và snapshot giá từ Supabase; nếu chưa cấu hình, trang ở chế độ demo. Nếu truy vấn lỗi, ứng dụng hiển thị lỗi thay vì lặng lẽ chuyển sang dữ liệu demo. Màn hình quản lý ở chế độ Supabase là chỉ đọc để tránh ghi dữ liệu bằng khóa công khai.
+
+### Nạp snapshot giá từ backend
+
+`src/backend/ingest-prices.js` là công cụ nhập JSON phía server. Trước tiên, thêm khách sạn vào bảng `hotels`. Sau đó tạo `src/backend/.env` từ `.env.example` và đặt `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. Chạy script từ thư mục backend:
+
+```powershell
+cd .\nhom10-65httt\src\backend
+npm install
+npm run ingest -- .\prices.json
+```
+
+Tệp JSON cần là mảng object với `hotel_name`, `room_type`, `price`, `source_name`; có thể thêm `currency`, `stay_date`, `captured_at`, `source_url`. Tên khách sạn phải khớp chính xác với bảng `hotels`. Dùng công cụ này để nạp đầu ra từ nguồn/API mà nhóm được phép sử dụng; website nguồn và bộ thu thập tự động cần được xác định riêng.
+
+**Bảo mật:** `service_role` chỉ được dùng phía server và không được đặt trong `src/frontend`, commit hoặc chia sẻ. Frontend chỉ dùng publishable/anon key; các bảng bật RLS và hiện chỉ cấp quyền đọc công khai. Thay đổi dữ liệu từ backend sử dụng khóa server.
