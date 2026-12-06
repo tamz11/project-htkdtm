@@ -68,6 +68,22 @@ Khi chưa cấu hình Supabase, ứng dụng dùng bộ dữ liệu demo trong `
 
 Khi có các biến môi trường hợp lệ, trang đọc dữ liệu khách sạn và snapshot giá từ Supabase; nếu chưa cấu hình, trang ở chế độ demo. Nếu truy vấn lỗi, ứng dụng hiển thị lỗi thay vì lặng lẽ chuyển sang dữ liệu demo. Màn hình quản lý ở chế độ Supabase là chỉ đọc để tránh ghi dữ liệu bằng khóa công khai.
 
+### Danh mục cơ sở lưu trú mở tại TP. Hồ Chí Minh
+
+Đã bổ sung snapshot `src/backend/data/hcmc-lodging-register.json` từ danh mục cơ sở lưu trú của Sở Du lịch TP. Hồ Chí Minh. Nguồn gốc: [Cổng dữ liệu mở TP.HCM](https://opendata.hochiminhcity.gov.vn/dataset/d%E1%BB%AF-li%E1%BB%87u-c%C3%A1c-c%C6%A1-s%E1%BB%9F-l%C6%B0u-tr%C3%BA-du-l%E1%BB%8Bch/resource/af3bd2c3-819f-49f5-8f79-3e62a2a9ae13), file cập nhật ngày 22/04/2025. Mục dữ liệu được OpenScience.vn ghi nhận theo giấy phép CC0.
+
+Snapshot có 308 dòng, 293 tên cơ sở duy nhất. Nó chỉ có tên cơ sở, đơn vị quản lý, mô tả và thông tin cung cấp dữ liệu; không có địa chỉ, hạng sao, loại phòng, giá phòng hay số liệu vận hành. Không dùng snapshot này để suy ra giá, doanh thu, ADR, công suất hoặc RevPAR.
+
+Để nạp tên cơ sở vào Supabase, trước tiên cấu hình `src/backend/.env` như phần bảo mật bên dưới, rồi chạy dry-run và lệnh import:
+
+```powershell
+cd .\nhom10-65httt\src\backend
+npm run import:hcmc-hotels
+npm run import:hcmc-hotels -- --apply
+```
+
+Lệnh import chỉ thêm tên cơ sở thuộc TP. Hồ Chí Minh và bỏ qua tên trùng đã có trong database; không nhập giá hoặc xếp hạng.
+
 ### Nạp snapshot giá từ backend
 
 `src/backend/ingest-prices.js` là công cụ nhập JSON phía server. Trước tiên, thêm khách sạn vào bảng `hotels`. Sau đó tạo `src/backend/.env` từ `.env.example` và đặt `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. Chạy script từ thư mục backend:

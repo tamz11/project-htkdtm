@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "ingest": "node ingest-prices.js"
+    "ingest": "node ingest-prices.js",
+    "import:hcmc-hotels": "node import-hcmc-hotels.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",
