@@ -41,7 +41,7 @@ for (const record of dataset.records) {
 if (!apply) {
   console.log(`Validated ${hotels.length} unique HCMC lodging names from ${dataset.records.length} source rows.`);
   console.log('Dry run only. No Supabase records were changed.');
-  console.log('Run npm run import:hcmc-hotels -- --apply to import names only (no rates or ratings).');
+  console.log('Run npm run import:hcmc-hotels:apply to import names only (no rates or ratings).');
 } else {
   const supabaseUrl = process.env.SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;

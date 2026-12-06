@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "ingest": "node ingest-prices.js",
-    "import:hcmc-hotels": "node import-hcmc-hotels.js"
+    "import:hcmc-hotels": "node import-hcmc-hotels.js",
+    "import:hcmc-hotels:apply": "node import-hcmc-hotels.js --apply"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",

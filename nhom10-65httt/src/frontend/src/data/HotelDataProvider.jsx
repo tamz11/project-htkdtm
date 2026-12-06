@@ -1,12 +1,15 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { cities as demoCities, hotels as demoHotels, months, priceRecords as demoPriceRecords, roomTypes as demoRoomTypes } from '../data';
+import { months } from '../data';
 import { isSupabaseConfigured, supabase } from '../services/supabase';
 
 const HotelDataContext = createContext(null);
 
 function mapPriceRecord(record) {
   const capturedAt = record.captured_at || record.created_at;
-  const capturedDate = capturedAt ? new Date(capturedAt) : new Date();
+  const parsedCapturedDate = capturedAt ? new Date(capturedAt) : null;
+  const capturedDate = parsedCapturedDate && Number.isFinite(parsedCapturedDate.getTime())
+    ? parsedCapturedDate
+    : null;
   const hotel = record.hotels || {};
 
   return {
@@ -19,9 +22,9 @@ function mapPriceRecord(record) {
     roomType: record.room_type,
     price: Number(record.price),
     currency: record.currency || 'VND',
-    month: months[capturedDate.getMonth()],
-    monthIndex: capturedDate.getMonth(),
-    date: capturedDate.toISOString().slice(0, 10),
+    month: capturedDate ? months[capturedDate.getMonth()] : '',
+    monthIndex: capturedDate ? capturedDate.getMonth() : null,
+    date: capturedDate ? capturedDate.toISOString().slice(0, 10) : '',
     capturedAt,
     stayDate: record.stay_date,
     source: record.source_name,
@@ -33,13 +36,13 @@ export function HotelDataProvider({ children }) {
   const [reloadVersion, setReloadVersion] = useState(0);
   const [state, setState] = useState(() => isSupabaseConfigured
     ? { hotels: [], priceRecords: [], source: 'supabase', loading: true, error: null }
-    : { hotels: demoHotels, priceRecords: demoPriceRecords, source: 'demo', loading: false, error: null });
+    : { hotels: [], priceRecords: [], source: 'unconfigured', loading: false, error: null });
 
   const refresh = useCallback(() => setReloadVersion((version) => version + 1), []);
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
-      setState({ hotels: demoHotels, priceRecords: demoPriceRecords, source: 'demo', loading: false, error: null });
+      setState({ hotels: [], priceRecords: [], source: 'unconfigured', loading: false, error: null });
       return undefined;
     }
 
@@ -63,7 +66,6 @@ export function HotelDataProvider({ children }) {
       if (error) throw error;
 
       const prices = (priceResult.data || []).map(mapPriceRecord);
-      const defaultByName = new Map(demoHotels.map((hotel) => [hotel.name, hotel]));
       const priceTotals = new Map();
       const priceRooms = new Map();
 
@@ -78,20 +80,20 @@ export function HotelDataProvider({ children }) {
       prices.forEach((price) => countByHotel.set(price.hotelId, (countByHotel.get(price.hotelId) || 0) + 1));
 
       const loadedHotels = (hotelResult.data || []).map((hotel) => {
-        const visualDefaults = defaultByName.get(hotel.name);
         const roomTypes = hotel.room_types?.length
           ? hotel.room_types
           : [...(priceRooms.get(hotel.id) || [])];
         const observations = countByHotel.get(hotel.id) || 0;
 
         return {
-          ...visualDefaults,
           id: hotel.id,
           name: hotel.name,
           city: hotel.city,
           area: hotel.area || '',
-          stars: hotel.stars || 0,
-          rating: hotel.rating === null ? null : Number(hotel.rating),
+          stars: hotel.stars ?? 0,
+          rating: hotel.rating === null || hotel.rating === undefined
+            ? null
+            : Number(hotel.rating),
           imageUrl: hotel.image_url || null,
           roomTypes,
           base: observations ? Math.round(priceTotals.get(hotel.id) / observations) : 0,
@@ -119,13 +121,11 @@ export function HotelDataProvider({ children }) {
   }, [reloadVersion]);
 
   const roomTypes = useMemo(() => {
-    if (state.source === 'demo') return demoRoomTypes;
     return [...new Set(state.priceRecords.map((record) => record.roomType))].sort();
-  }, [state.priceRecords, state.source]);
+  }, [state.priceRecords]);
   const cities = useMemo(() => {
-    if (state.source === 'demo') return demoCities;
     return [...new Set(state.hotels.map((hotel) => hotel.city))].sort();
-  }, [state.hotels, state.source]);
+  }, [state.hotels]);
 
   return (
     <HotelDataContext.Provider value={{ ...state, cities, roomTypes, refresh }}>

@@ -26,7 +26,7 @@ Xây dựng hệ thống kinh doanh thông minh phục vụ phân tích giá ph�
 - React 18, JavaScript và Vite.
 - Recharts cho biểu đồ tương tác; Lucide React cho biểu tượng.
 - React Router cho điều hướng.
-- CSS responsive; dữ liệu demo được tổ chức tách biệt trong `src/frontend/src/data.js`.
+- CSS responsive; dữ liệu khách sạn và snapshot giá được đọc từ Supabase.
 
 ## 6. Hướng dẫn cài đặt và chạy
 
@@ -46,11 +46,11 @@ Truy cập URL Vite hiển thị trong Terminal (thông thường là `http://lo
 - Phân tích doanh thu, ADR, Occupancy Rate, RevPAR và xếp hạng khách sạn.
 - Danh mục/chi tiết khách sạn và so sánh tối đa 5 khách sạn.
 - Tạo báo cáo, tải CSV tương thích Excel và in/lưu báo cáo thành PDF từ trình duyệt.
-- Quản lý dữ liệu giá phòng: tìm kiếm, phân trang, thêm, sửa, xóa, import CSV/XLSX và export CSV.
+- Quản lý dữ liệu giá phòng: tìm kiếm, phân trang, thống kê bản ghi thiếu/trùng lặp và export CSV. Frontend chỉ đọc; nhập dữ liệu qua công cụ backend.
 
 ## 8. Lưu ý về dữ liệu
 
-Khi chưa cấu hình Supabase, ứng dụng dùng bộ dữ liệu demo trong `src/frontend/src/data.js`. Doanh thu, ADR, công suất và RevPAR luôn là chỉ số mô phỏng; không xem là số liệu kinh doanh thực tế. Khi cấu hình Supabase, danh sách khách sạn và snapshot giá phòng được đọc từ database; các KPI vận hành vẫn được gắn nhãn demo.
+Ứng dụng không tạo dữ liệu khách sạn, giá phòng hay KPI giả. Khi chưa cấu hình Supabase, các danh sách và biểu đồ giá hiển thị trạng thái trống. Doanh thu, ADR, công suất phòng và RevPAR cũng để trống cho đến khi có dữ liệu vận hành tương ứng; không suy ra các chỉ số này từ giá snapshot.
 
 ## 9. Kết nối Supabase
 
@@ -66,7 +66,7 @@ Khi chưa cấu hình Supabase, ứng dụng dùng bộ dữ liệu demo trong `
    npm run dev
    ```
 
-Khi có các biến môi trường hợp lệ, trang đọc dữ liệu khách sạn và snapshot giá từ Supabase; nếu chưa cấu hình, trang ở chế độ demo. Nếu truy vấn lỗi, ứng dụng hiển thị lỗi thay vì lặng lẽ chuyển sang dữ liệu demo. Màn hình quản lý ở chế độ Supabase là chỉ đọc để tránh ghi dữ liệu bằng khóa công khai.
+Khi có các biến môi trường hợp lệ, trang đọc dữ liệu khách sạn và snapshot giá từ Supabase; nếu chưa cấu hình, ứng dụng hiển thị trạng thái chưa có nguồn dữ liệu. Nếu truy vấn lỗi, ứng dụng hiển thị lỗi thay vì chuyển sang dữ liệu mẫu. Màn hình quản lý là chỉ đọc để tránh ghi dữ liệu bằng khóa công khai.
 
 ### Danh mục cơ sở lưu trú mở tại TP. Hồ Chí Minh
 
@@ -79,7 +79,7 @@ Snapshot có 308 dòng, 293 tên cơ sở duy nhất. Nó chỉ có tên cơ s�
 ```powershell
 cd .\nhom10-65httt\src\backend
 npm run import:hcmc-hotels
-npm run import:hcmc-hotels -- --apply
+npm run import:hcmc-hotels:apply
 ```
 
 Lệnh import chỉ thêm tên cơ sở thuộc TP. Hồ Chí Minh và bỏ qua tên trùng đã có trong database; không nhập giá hoặc xếp hạng.
