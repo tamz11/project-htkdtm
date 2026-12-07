@@ -46,7 +46,9 @@ Truy cập URL Vite hiển thị trong Terminal (thông thường là `http://lo
 - Phân tích doanh thu, ADR, Occupancy Rate, RevPAR và xếp hạng khách sạn.
 - Danh mục/chi tiết khách sạn và so sánh tối đa 5 khách sạn.
 - Tạo báo cáo, tải CSV tương thích Excel và in/lưu báo cáo thành PDF từ trình duyệt.
-- Quản lý dữ liệu giá phòng: tìm kiếm, phân trang, thống kê bản ghi thiếu/trùng lặp và export CSV. Frontend chỉ đọc; nhập dữ liệu qua công cụ backend.
+- Đăng ký/đăng nhập email-mật khẩu qua Supabase Auth; dashboard và danh mục vẫn cho phép khách chưa đăng nhập xem dữ liệu.
+- Phân quyền `user` (chỉ xem) và `admin` (CRUD khách sạn, snapshot giá và quản lý role).
+- Quản lý dữ liệu giá phòng: tìm kiếm, phân trang, thống kê bản ghi thiếu/trùng lặp và export CSV.
 
 ## 8. Lưu ý về dữ liệu
 
@@ -58,7 +60,21 @@ Truy cập URL Vite hiển thị trong Terminal (thông thường là `http://lo
 2. Mở SQL Editor và chạy `src/database/supabase/schema.sql`.
 3. Thêm các khách sạn được phép phân tích vào bảng `hotels`. Tên khách sạn trong dữ liệu nhập cần khớp với tên trong bảng.
 4. Sao chép `src/frontend/.env.example` thành `src/frontend/.env.local`, rồi điền Project URL và publishable/anon key từ Supabase.
-5. Khởi động lại Vite sau khi cấu hình biến môi trường:
+5. Chạy `src/database/supabase/schema.sql` trong SQL Editor sau khi cập nhật ứng dụng. Script tạo role mặc định `user`, trigger đăng ký, RPC quản lý role và RLS: khách/`user` chỉ đọc; admin được CRUD.
+6. Đăng ký tài khoản đầu tiên trong web và xác nhận email nếu Supabase Auth yêu cầu. Sau đó, trong SQL Editor, thay email mẫu dưới đây bằng email đã đăng ký để cấp quyền admin ban đầu:
+
+   ```sql
+   update public.profiles
+   set role = 'admin'
+   where user_id = (
+     select id
+     from auth.users
+     where lower(email) = lower('admin@example.com')
+   );
+   ```
+
+   Đăng xuất rồi đăng nhập lại để tải role mới. Admin có thể cấp/hạ role tài khoản khác tại mục **Quản lý người dùng**; hệ thống không cho phép tự đăng ký thành admin hoặc hạ quyền admin cuối cùng.
+7. Khởi động lại Vite sau khi cấu hình biến môi trường:
 
    ```powershell
    cd .\nhom10-65httt\src\frontend
@@ -66,7 +82,7 @@ Truy cập URL Vite hiển thị trong Terminal (thông thường là `http://lo
    npm run dev
    ```
 
-Khi có các biến môi trường hợp lệ, trang đọc dữ liệu khách sạn và snapshot giá từ Supabase; nếu chưa cấu hình, ứng dụng hiển thị trạng thái chưa có nguồn dữ liệu. Nếu truy vấn lỗi, ứng dụng hiển thị lỗi thay vì chuyển sang dữ liệu mẫu. Màn hình quản lý là chỉ đọc để tránh ghi dữ liệu bằng khóa công khai.
+Khi có các biến môi trường hợp lệ, trang đọc dữ liệu khách sạn và snapshot giá từ Supabase; nếu chưa cấu hình, ứng dụng hiển thị trạng thái chưa có nguồn dữ liệu. Nếu truy vấn lỗi, ứng dụng hiển thị lỗi thay vì chuyển sang dữ liệu mẫu. Frontend chỉ dùng publishable/anon key; RLS kiểm tra role trong database trước mọi thao tác ghi. Không đặt `service_role` trong frontend.
 
 ### Danh mục cơ sở lưu trú mở tại TP. Hồ Chí Minh
 
@@ -96,4 +112,4 @@ npm run ingest -- .\prices.json
 
 Tệp JSON cần là mảng object với `hotel_name`, `room_type`, `price`, `source_name`; có thể thêm `currency`, `stay_date`, `captured_at`, `source_url`. Tên khách sạn phải khớp chính xác với bảng `hotels`. Dùng công cụ này để nạp đầu ra từ nguồn/API mà nhóm được phép sử dụng; website nguồn và bộ thu thập tự động cần được xác định riêng.
 
-**Bảo mật:** `service_role` chỉ được dùng phía server và không được đặt trong `src/frontend`, commit hoặc chia sẻ. Frontend chỉ dùng publishable/anon key; các bảng bật RLS và hiện chỉ cấp quyền đọc công khai. Thay đổi dữ liệu từ backend sử dụng khóa server.
+**Bảo mật:** `service_role` chỉ được dùng phía server và không được đặt trong `src/frontend`, commit hoặc chia sẻ. Frontend chỉ dùng publishable/anon key; bảng `hotels` và `room_price_snapshots` bật RLS để công khai đọc và chỉ admin mới ghi. Bảng `profiles` không cho client tự sửa role; việc đổi role qua RPC chỉ dành cho admin.

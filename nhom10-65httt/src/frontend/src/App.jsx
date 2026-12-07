@@ -2,15 +2,19 @@ import React, { useMemo, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   Activity, Bell, Building2, CalendarDays, ChevronDown, ChevronLeft, ChevronRight,
-  ChevronsLeft, CircleHelp, Download, FileBarChart2, Filter, LayoutDashboard, Menu,
-  Search, Settings, Star, TableProperties, Target, TrendingUp, Users,
+  ChevronsLeft, CircleHelp, Download, FileBarChart2, Filter, LayoutDashboard, LogOut,
+  Menu, Pencil, Plus, Search, Settings, Shield, Star, TableProperties, Target, Trash2,
+  TrendingUp, Users,
 } from 'lucide-react';
 import {
   Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer,
   Tooltip, XAxis, YAxis,
 } from 'recharts';
 import { months } from './data';
+import AuthPage from './auth/AuthPage';
+import { useAuth } from './auth/AuthContext';
 import { useHotelData } from './data/HotelDataProvider';
+import { supabase } from './services/supabase';
 
 const money = (value) => new Intl.NumberFormat('vi-VN').format(value || 0);
 const compactMoney = (value) => `${(value / 1000000).toFixed(1)} tr`;
@@ -30,10 +34,20 @@ function App() {
   const [collapsed, setCollapsed] = useState(false);
   const [period, setPeriod] = useState('12 tháng qua');
   const [toast, setToast] = useState(null);
+  const { user, role, loading: authLoading, error: authError, signOut } = useAuth();
   const { source, loading, error, refresh } = useHotelData();
   const location = useLocation();
-  const currentTitle = NAV.find((item) => item.path === location.pathname)?.label || 'Chi tiết khách sạn';
+  const currentTitle = [...NAV, { label: 'Quản lý người dùng', path: '/users' }]
+    .find((item) => item.path === location.pathname)?.label || 'Chi tiết khách sạn';
   const notify = (message, type = 'success') => { setToast({ message, type }); window.setTimeout(() => setToast(null), 2800); };
+  const visibleNav = role === 'admin'
+    ? [...NAV, { label: 'Quản lý người dùng', path: '/users', icon: Users }]
+    : NAV;
+
+  if (authLoading) return <div className="auth-loading">Đang khởi tạo phiên làm việc...</div>;
+  if (location.pathname === '/login') return <AuthPage mode="login" />;
+  if (location.pathname === '/register') return <AuthPage mode="register" />;
+
   return (
     <div className={`app-shell ${collapsed ? 'sidebar-collapsed' : ''}`}>
       <aside className={`sidebar ${sidebarOpen ? 'mobile-open' : ''}`}>
@@ -43,7 +57,7 @@ function App() {
         </Link>
         <div className="workspace-label">WORKSPACE</div>
         <nav className="nav-list" aria-label="Điều hướng chính">
-          {NAV.map(({ label, path, icon: Icon }) => (
+          {visibleNav.map(({ label, path, icon: Icon }) => (
             <NavLink key={path} to={path} end={path === '/'} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`} onClick={() => setSidebarOpen(false)}>
               <Icon size={18} strokeWidth={1.8} /><span>{label}</span>{path === '/' && <span className="nav-dot" />}
             </NavLink>
@@ -64,11 +78,23 @@ function App() {
             <label className="search-box"><Search size={16} /><input placeholder="Tìm khách sạn, báo cáo..." aria-label="Tìm kiếm" onKeyDown={(event) => { if (event.key === 'Enter' && event.currentTarget.value.trim()) notify(`Đã tìm kiếm: ${event.currentTarget.value}`); }} /></label>
             <label className="period-select"><CalendarDays size={15} /><select value={period} onChange={(event) => setPeriod(event.target.value)} aria-label="Khoảng thời gian"><option>12 tháng qua</option><option>6 tháng qua</option><option>3 tháng qua</option><option>Năm 2025</option></select><ChevronDown size={14} /></label>
             <button className="icon-button notification-button" aria-label="Thông báo" onClick={() => notify('Bạn đang xem dữ liệu mới nhất')}><Bell size={18} /><i /></button>
-            <div className="user-profile"><div className="avatar">AD</div><div className="user-copy"><b>Administrator</b><small>Quản trị viên</small></div><ChevronDown size={15} /></div>
+            {user ? (
+              <div className="user-profile">
+                <div className="avatar">{(user.email || 'U').slice(0, 1).toUpperCase()}</div>
+                <div className="user-copy"><b>{user.email}</b><small>{role === 'admin' ? 'Quản trị viên' : 'Người dùng'}</small></div>
+                <button className="icon-button auth-logout" aria-label="Đăng xuất" onClick={() => signOut().then(() => notify('Đã đăng xuất')).catch((signOutError) => notify(signOutError.message, 'error'))}><LogOut size={15} /></button>
+              </div>
+            ) : (
+              <div className="auth-header-actions">
+                <Link className="button button-outline" to="/login">Đăng nhập</Link>
+                <Link className="button button-primary" to="/register">Đăng ký</Link>
+              </div>
+            )}
           </div>
         </header>
         <div className="page-wrap">
           <div className="demo-banner"><Building2 size={14} /><span>{source === 'unconfigured' ? <><b>Chưa cấu hình Supabase</b> — Chưa có nguồn dữ liệu. Cấu hình biến môi trường để xem dữ liệu đã nhập.</> : <><b>Đang dùng dữ liệu Supabase</b> — Các chỉ số chỉ hiển thị khi có bản ghi nguồn tương ứng.</>}</span>{source === 'supabase' && <button className="banner-refresh" onClick={refresh}>Làm mới dữ liệu</button>}</div>
+          {authError && <div className="auth-error app-auth-error" role="alert">{authError}</div>}
           {loading ? <div className="panel data-state"><span className="loading-spinner" />Đang tải dữ liệu từ Supabase...</div>
             : error ? <div className="panel data-state error-state"><b>Không thể tải dữ liệu từ Supabase</b><span>{error}</span><button className="button button-outline" onClick={refresh}>Thử lại</button></div>
               : <Routes>
@@ -76,11 +102,12 @@ function App() {
                 <Route path="/prices" element={<PriceAnalysis />} />
                 <Route path="/revenue" element={<RevenueAnalysis />} />
                 <Route path="/performance" element={<Performance />} />
-                <Route path="/hotels" element={<HotelAnalysis />} />
+                <Route path="/hotels" element={<HotelAnalysis notify={notify} />} />
                 <Route path="/hotels/:hotelId" element={<HotelDetail />} />
                 <Route path="/competitors" element={<CompetitorAnalysis notify={notify} />} />
                 <Route path="/reports" element={<Reports notify={notify} />} />
                 <Route path="/data" element={<DataManagement notify={notify} />} />
+                <Route path="/users" element={role === 'admin' ? <UserManagement notify={notify} /> : <AccessDenied />} />
                 <Route path="/settings" element={<SettingsPage notify={notify} />} />
                 <Route path="*" element={<Dashboard period={period} />} />
               </Routes>}
@@ -247,25 +274,120 @@ function Performance() {
   </>;
 }
 
-function HotelAnalysis() {
-  const { hotels, cities } = useHotelData();
+function HotelAnalysis({ notify }) {
+  const { hotels, cities, refresh } = useHotelData();
+  const { role } = useAuth();
   const [city, setCity] = useState('Tất cả');
   const [star, setStar] = useState('Tất cả');
   const [query, setQuery] = useState('');
+  const [editingHotel, setEditingHotel] = useState(null);
+  const [showHotelEditor, setShowHotelEditor] = useState(false);
   const filtered = hotels.filter((hotel) =>
     (city === 'Tất cả' || hotel.city === city) &&
     (star === 'Tất cả' || `${hotel.stars} sao` === star) &&
     hotel.name.toLowerCase().includes(query.toLowerCase()));
+  const removeHotel = async (hotel) => {
+    if (!window.confirm(`Xóa ${hotel.name}? Các snapshot giá liên quan cũng sẽ bị xóa.`)) return;
+    try {
+      const { error: deleteError } = await supabase.from('hotels').delete().eq('id', hotel.id).select('id').single();
+      if (deleteError) throw deleteError;
+      refresh();
+      notify('Đã xóa khách sạn và snapshot giá liên quan.');
+    } catch (deleteError) {
+      notify(deleteError.message || 'Không thể xóa khách sạn.', 'error');
+    }
+  };
   return <>
-    <PageHeading eyebrow="DANH MỤC KHÁCH SẠN" title="Phân tích khách sạn" description="Thông tin và giá chỉ hiển thị khi có dữ liệu nguồn." action={<span className="result-count">{filtered.length} khách sạn</span>} />
+    <PageHeading eyebrow="DANH MỤC KHÁCH SẠN" title="Phân tích khách sạn" description="Thông tin và giá chỉ hiển thị khi có dữ liệu nguồn." action={<div className="heading-actions"><span className="result-count">{filtered.length} khách sạn</span>{role === 'admin' && <button className="button button-primary" onClick={() => { setEditingHotel(null); setShowHotelEditor(true); }}><Plus size={15} />Thêm khách sạn</button>}</div>} />
     <div className="filter-bar"><div className="filter-title"><Filter size={15} />Lọc danh mục</div><SelectFilter label="Thành phố" value={city} options={cities} onChange={setCity} /><SelectFilter label="Hạng sao" value={star} options={['2 sao', '3 sao', '4 sao', '5 sao']} onChange={setStar} /><label className="table-search"><Search size={14} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tên khách sạn..." /></label></div>
     <div className="hotel-grid">{filtered.map((hotel) => {
       const cover = hotel.imageUrl
         ? `linear-gradient(180deg,transparent 35%,rgba(13,25,45,.62)),url("${hotel.imageUrl}")`
         : 'linear-gradient(135deg,#dce7f7,#a9bdd8)';
-      return <Link to={`/hotels/${hotel.id}`} className="hotel-card" key={hotel.id}><div className="hotel-cover" style={{ backgroundImage: cover }}><span className="hotel-city">{hotel.city}</span><span className="hotel-stars">{hotel.stars ? '★'.repeat(hotel.stars) : 'Chưa xếp hạng'}</span></div><div className="hotel-card-body"><div className="hotel-title"><h3>{hotel.name}</h3>{hotel.rating !== null && hotel.rating !== undefined && <span><Star size={13} fill="currentColor" />{hotel.rating}</span>}</div><p>{hotel.area ? `${hotel.area}, ` : ''}{hotel.city}</p><div className="hotel-data"><div><small>GIÁ TRUNG BÌNH TỪ SNAPSHOT</small><b>{hotel.base ? `${compactMoney(hotel.base)} ₫` : 'Chưa có dữ liệu'} <em>{hotel.base ? '/ snapshot' : ''}</em></b></div></div><div className="room-chips">{hotel.roomTypes.slice(0, 3).map((type) => <span key={type}>{type}</span>)}</div></div></Link>;
+      return <article className="hotel-card" key={hotel.id}>
+        <Link to={`/hotels/${hotel.id}`} className="hotel-card-link">
+          <div className="hotel-cover" style={{ backgroundImage: cover }}><span className="hotel-city">{hotel.city}</span><span className="hotel-stars">{hotel.stars ? '★'.repeat(hotel.stars) : 'Chưa xếp hạng'}</span></div>
+          <div className="hotel-card-body">
+            <div className="hotel-title"><h3>{hotel.name}</h3>{hotel.rating !== null && hotel.rating !== undefined && <span><Star size={13} fill="currentColor" />{hotel.rating}</span>}</div>
+            <p>{hotel.area ? `${hotel.area}, ` : ''}{hotel.city}</p>
+            <div className="hotel-data"><div><small>GIÁ TRUNG BÌNH TỪ SNAPSHOT</small><b>{hotel.base ? `${compactMoney(hotel.base)} ₫` : 'Chưa có dữ liệu'} <em>{hotel.base ? '/ snapshot' : ''}</em></b></div></div>
+            <div className="room-chips">{hotel.roomTypes.slice(0, 3).map((type) => <span key={type}>{type}</span>)}</div>
+          </div>
+        </Link>
+        {role === 'admin' && <div className="hotel-admin-actions">
+          <button className="button button-outline" onClick={() => { setEditingHotel(hotel); setShowHotelEditor(true); }}><Pencil size={13} />Sửa</button>
+          <button className="button button-outline delete-action" onClick={() => removeHotel(hotel)}><Trash2 size={13} />Xóa</button>
+        </div>}
+      </article>;
     })}{filtered.length === 0 && <EmptyData />}</div>
+    {showHotelEditor && <HotelEditor hotel={editingHotel} onClose={() => setShowHotelEditor(false)} onSaved={refresh} notify={notify} />}
   </>;
+}
+
+function HotelEditor({ hotel, onClose, onSaved, notify }) {
+  const [form, setForm] = useState(() => ({
+    name: hotel?.name || '',
+    city: hotel?.city || '',
+    area: hotel?.area || '',
+    stars: hotel?.stars ? String(hotel.stars) : '',
+    rating: hotel?.rating === null || hotel?.rating === undefined ? '' : String(hotel.rating),
+    ratingSourceUrl: hotel?.ratingSourceUrl || '',
+    imageUrl: hotel?.imageUrl || '',
+    roomTypes: hotel?.roomTypes?.join(', ') || '',
+  }));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const update = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }));
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    const payload = {
+      name: form.name.trim(),
+      city: form.city.trim(),
+      area: form.area.trim() || null,
+      stars: form.stars ? Number(form.stars) : null,
+      rating: form.rating ? Number(form.rating) : null,
+      rating_source_url: form.ratingSourceUrl.trim() || null,
+      image_url: form.imageUrl.trim() || null,
+      room_types: [...new Set(form.roomTypes.split(',').map((item) => item.trim()).filter(Boolean))],
+    };
+
+    try {
+      const result = hotel
+        ? await supabase.from('hotels').update(payload).eq('id', hotel.id).select('id').single()
+        : await supabase.from('hotels').insert(payload).select('id').single();
+      if (result.error) throw result.error;
+      onSaved();
+      notify(hotel ? 'Đã cập nhật khách sạn.' : 'Đã thêm khách sạn.');
+      onClose();
+    } catch (saveError) {
+      setError(saveError.message || 'Không thể lưu khách sạn.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <div className="modal-backdrop" role="presentation">
+    <form className="modal-card hotel-editor" onSubmit={handleSubmit} role="dialog" aria-modal="true" aria-labelledby="hotel-editor-title">
+      <div className="modal-title"><div><small>QUẢN TRỊ DANH MỤC</small><h2 id="hotel-editor-title">{hotel ? 'Sửa khách sạn' : 'Thêm khách sạn'}</h2></div><button type="button" className="icon-button" aria-label="Đóng" onClick={onClose}>×</button></div>
+      {error && <div className="auth-error" role="alert">{error}</div>}
+      <label>Tên khách sạn<input required maxLength={200} value={form.name} onChange={update('name')} /></label>
+      <div className="form-two">
+        <label>Thành phố<input required maxLength={100} value={form.city} onChange={update('city')} /></label>
+        <label>Khu vực<input maxLength={150} value={form.area} onChange={update('area')} /></label>
+      </div>
+      <div className="form-two">
+        <label>Hạng sao<select value={form.stars} onChange={update('stars')}><option value="">Chưa có dữ liệu</option>{[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value} sao</option>)}</select></label>
+        <label>Điểm đánh giá (0–5)<input type="number" min="0" max="5" step="0.1" value={form.rating} onChange={update('rating')} /></label>
+      </div>
+      <label>URL nguồn đánh giá<input type="url" value={form.ratingSourceUrl} onChange={update('ratingSourceUrl')} /></label>
+      <label>URL hình ảnh<input type="url" value={form.imageUrl} onChange={update('imageUrl')} /></label>
+      <label>Loại phòng (phân cách bằng dấu phẩy)<input value={form.roomTypes} onChange={update('roomTypes')} placeholder="Deluxe, Suite" /></label>
+      <div className="modal-actions"><button type="button" className="button button-outline" onClick={onClose}>Hủy</button><button type="submit" className="button button-primary" disabled={busy}>{busy ? 'Đang lưu...' : 'Lưu'}</button></div>
+    </form>
+  </div>;
 }
 
 function HotelDetail() {
@@ -385,8 +507,11 @@ function ReportPreview({ report, data }) {
 
 function DataManagement({ notify }) {
   const { hotels, priceRecords, source, refresh } = useHotelData();
+  const { role } = useAuth();
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
+  const [editingPrice, setEditingPrice] = useState(null);
+  const [showPriceEditor, setShowPriceEditor] = useState(false);
   const filtered = priceRecords.filter((row) =>
     row.hotel.toLowerCase().includes(query.toLowerCase()) ||
     row.city.toLowerCase().includes(query.toLowerCase()) ||
@@ -401,17 +526,142 @@ function DataManagement({ notify }) {
     }
     exportCsv(filtered, 'hotel-bi-du-lieu-gia-phong.csv');
   };
+  const removePrice = async (row) => {
+    if (!window.confirm(`Xóa snapshot giá của ${row.hotel} (${row.date})?`)) return;
+    try {
+      const { error: deleteError } = await supabase.from('room_price_snapshots').delete().eq('id', row.id).select('id').single();
+      if (deleteError) throw deleteError;
+      refresh();
+      notify('Đã xóa snapshot giá.');
+    } catch (deleteError) {
+      notify(deleteError.message || 'Không thể xóa snapshot giá.', 'error');
+    }
+  };
   return <>
-    <PageHeading eyebrow="QUẢN TRỊ DỮ LIỆU" title="Quản lý dữ liệu" description="Tra cứu snapshot giá đã ghi nhận trong Supabase." action={<button className="button button-outline" onClick={refresh} disabled={source !== 'supabase'}>Làm mới Supabase</button>} />
+    <PageHeading eyebrow="QUẢN TRỊ DỮ LIỆU" title="Quản lý dữ liệu" description="Tra cứu snapshot giá đã ghi nhận trong Supabase." action={<div className="heading-actions">{role === 'admin' && <button className="button button-primary" onClick={() => { setEditingPrice(null); setShowPriceEditor(true); }} disabled={!hotels.length}><Plus size={15} />Thêm giá phòng</button>}<button className="button button-outline" onClick={refresh} disabled={source !== 'supabase'}>Làm mới Supabase</button></div>} />
     <div className="data-stats"><Metric label="Bản ghi giá" value={money(priceRecords.length)} note="Snapshot trong Supabase" /><Metric label="Khách sạn" value={money(hotels.length)} note="Danh mục Supabase" /><Metric label="Bản ghi trùng lặp" value={money(duplicates)} note="Theo khách sạn, loại phòng, ngày" /><Metric label="Thiếu trường bắt buộc" value={money(incomplete)} note="Trong các snapshot hiện có" /></div>
     <Panel title="Kho dữ liệu giá phòng" subtitle={`${filtered.length} bản ghi phù hợp`} action={<div className="data-actions"><label className="table-search"><Search size={14} /><input value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Tìm kiếm dữ liệu..." /></label><button className="button button-outline" onClick={exportData} disabled={!filtered.length}><Download size={15} />Export CSV</button></div>}>
       {source === 'unconfigured'
-        ? <div className="read-only-note">Chưa kết nối Supabase. Cấu hình VITE_SUPABASE_URL và VITE_SUPABASE_ANON_KEY để đọc dữ liệu.</div>
-        : <div className="read-only-note">Đang xem dữ liệu Supabase ở chế độ chỉ đọc. Nạp dữ liệu từ backend; không ghi bằng khóa công khai.</div>}
-      <div className="table-wrap"><table><thead><tr><th>KHÁCH SẠN</th><th>THÀNH PHỐ</th><th>HẠNG</th><th>LOẠI PHÒNG</th><th>GIÁ SNAPSHOT</th><th>NGÀY GHI NHẬN</th><th>NGUỒN</th></tr></thead><tbody>{pageRows.map((row) => <tr key={row.id}><td><b>{row.hotel}</b></td><td>{row.city}</td><td>{row.stars ? `${row.stars} sao` : '—'}</td><td>{row.roomType}</td><td className="money-cell">{money(row.price)} ₫</td><td>{row.date}</td><td><span className="source-tag">{row.source}</span></td></tr>)}</tbody></table>{pageRows.length === 0 && <EmptyData>Không có snapshot giá phù hợp.</EmptyData>}</div>
+        ? <div className="read-only-note">Chưa kết nối Supabase. Cấu hình VITE_SUPABASE_URL và publishable/anon key để đọc dữ liệu.</div>
+        : <div className="read-only-note">{role === 'admin' ? 'Bạn đang quản lý dữ liệu với quyền admin.' : 'Tài khoản user chỉ xem; chỉ admin được thêm, sửa hoặc xóa dữ liệu.'}</div>}
+      <div className="table-wrap"><table><thead><tr><th>KHÁCH SẠN</th><th>THÀNH PHỐ</th><th>HẠNG</th><th>LOẠI PHÒNG</th><th>GIÁ SNAPSHOT</th><th>NGÀY GHI NHẬN</th><th>NGUỒN</th>{role === 'admin' && <th>THAO TÁC</th>}</tr></thead><tbody>{pageRows.map((row) => <tr key={row.id}><td><b>{row.hotel}</b></td><td>{row.city}</td><td>{row.stars ? `${row.stars} sao` : '—'}</td><td>{row.roomType}</td><td className="money-cell">{money(row.price)} ₫</td><td>{row.date}</td><td><span className="source-tag">{row.source}</span></td>{role === 'admin' && <td><div className="row-actions"><button aria-label={`Sửa giá ${row.hotel}`} onClick={() => { setEditingPrice(row); setShowPriceEditor(true); }}><Pencil size={13} /></button><button className="delete-action" aria-label={`Xóa giá ${row.hotel}`} onClick={() => removePrice(row)}><Trash2 size={13} /></button></div></td>}</tr>)}</tbody></table>{pageRows.length === 0 && <EmptyData>Không có snapshot giá phù hợp.</EmptyData>}</div>
       <Pagination page={page} total={filtered.length} onChange={setPage} />
     </Panel>
+    {showPriceEditor && <PriceEditor price={editingPrice} hotels={hotels} onClose={() => setShowPriceEditor(false)} onSaved={refresh} notify={notify} />}
   </>;
+}
+
+function PriceEditor({ price, hotels, onClose, onSaved, notify }) {
+  const [form, setForm] = useState(() => ({
+    hotelId: String(price?.hotelId || hotels[0]?.id || ''),
+    roomType: price?.roomType || '',
+    price: price?.price ? String(price.price) : '',
+    currency: price?.currency || 'VND',
+    stayDate: price?.stayDate || '',
+    source: price?.source || '',
+    sourceUrl: price?.sourceUrl || '',
+  }));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const update = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }));
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    const payload = {
+      hotel_id: Number(form.hotelId),
+      room_type: form.roomType.trim(),
+      price: Number(form.price),
+      currency: form.currency.trim().toUpperCase(),
+      stay_date: form.stayDate || null,
+      source_name: form.source.trim(),
+      source_url: form.sourceUrl.trim() || null,
+    };
+
+    try {
+      const result = price
+        ? await supabase.from('room_price_snapshots').update(payload).eq('id', price.id).select('id').single()
+        : await supabase.from('room_price_snapshots').insert(payload).select('id').single();
+      if (result.error) throw result.error;
+      onSaved();
+      notify(price ? 'Đã cập nhật snapshot giá.' : 'Đã thêm snapshot giá.');
+      onClose();
+    } catch (saveError) {
+      setError(saveError.message || 'Không thể lưu snapshot giá.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <div className="modal-backdrop" role="presentation">
+    <form className="modal-card" onSubmit={handleSubmit} role="dialog" aria-modal="true" aria-labelledby="price-editor-title">
+      <div className="modal-title"><div><small>QUẢN TRỊ DỮ LIỆU</small><h2 id="price-editor-title">{price ? 'Sửa snapshot giá' : 'Thêm snapshot giá'}</h2></div><button type="button" className="icon-button" aria-label="Đóng" onClick={onClose}>×</button></div>
+      {error && <div className="auth-error" role="alert">{error}</div>}
+      <label>Khách sạn<select required value={form.hotelId} onChange={update('hotelId')}>{hotels.map((hotel) => <option key={hotel.id} value={hotel.id}>{hotel.name} — {hotel.city}</option>)}</select></label>
+      <div className="form-two">
+        <label>Loại phòng<input required maxLength={120} value={form.roomType} onChange={update('roomType')} /></label>
+        <label>Giá/đêm<input required type="number" min="0.01" step="0.01" value={form.price} onChange={update('price')} /></label>
+      </div>
+      <div className="form-two">
+        <label>Tiền tệ<input required maxLength={3} minLength={3} value={form.currency} onChange={update('currency')} /></label>
+        <label>Ngày lưu trú (nếu có)<input type="date" value={form.stayDate} onChange={update('stayDate')} /></label>
+      </div>
+      <label>Nguồn giá<input required maxLength={200} value={form.source} onChange={update('source')} /></label>
+      <label>URL nguồn<input type="url" value={form.sourceUrl} onChange={update('sourceUrl')} /></label>
+      <div className="modal-actions"><button type="button" className="button button-outline" onClick={onClose}>Hủy</button><button type="submit" className="button button-primary" disabled={busy || !hotels.length}>{busy ? 'Đang lưu...' : 'Lưu'}</button></div>
+    </form>
+  </div>;
+}
+
+function UserManagement({ notify }) {
+  const { user, refreshRole } = useAuth();
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  async function loadUsers() {
+    setLoading(true);
+    setError('');
+    try {
+      const { data, error: loadError } = await supabase.rpc('admin_list_users');
+      if (loadError) throw loadError;
+      setUsers(data || []);
+    } catch (loadError) {
+      setError(loadError.message || 'Không thể tải danh sách tài khoản.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  React.useEffect(() => { loadUsers(); }, []);
+
+  async function changeRole(account, requestedRole) {
+    try {
+      const { error: updateError } = await supabase.rpc('admin_set_user_role', {
+        target_user_id: account.user_id,
+        requested_role: requestedRole,
+      });
+      if (updateError) throw updateError;
+      notify(`Đã đổi quyền ${account.email} thành ${requestedRole}.`);
+      if (account.user_id === user?.id) await refreshRole();
+      await loadUsers();
+    } catch (updateError) {
+      notify(updateError.message || 'Không thể thay đổi quyền.', 'error');
+    }
+  }
+
+  return <>
+    <PageHeading eyebrow="QUẢN TRỊ HỆ THỐNG" title="Quản lý người dùng" description="Chỉ admin được xem tài khoản và thay đổi role." action={<button className="button button-outline" onClick={loadUsers}>Làm mới</button>} />
+    {error && <div className="auth-error" role="alert">{error}</div>}
+    <Panel title="Tài khoản" subtitle={`${users.length} tài khoản`}>
+      {loading ? <div className="empty-state">Đang tải tài khoản...</div> : <div className="table-wrap"><table><thead><tr><th>EMAIL</th><th>ROLE</th><th>NGÀY TẠO</th><th>THAY ĐỔI QUYỀN</th></tr></thead><tbody>{users.map((account) => <tr key={account.user_id}><td><b>{account.email || 'Email chưa xác nhận'}</b></td><td>{account.user_role === 'admin' ? 'Quản trị viên' : 'Người dùng'}</td><td>{new Date(account.created_at).toLocaleDateString('vi-VN')}</td><td><select value={account.user_role} onChange={(event) => changeRole(account, event.target.value)} aria-label={`Quyền của ${account.email}`}><option value="user">Người dùng</option><option value="admin">Quản trị viên</option></select></td></tr>)}</tbody></table>{users.length === 0 && <EmptyData>Chưa có tài khoản.</EmptyData>}</div>}
+    </Panel>
+  </>;
+}
+
+function AccessDenied() {
+  return <div className="panel access-denied"><Shield size={22} /><h2>Chỉ quản trị viên được truy cập</h2><p>Quyền được xác thực lại ở Supabase, không chỉ ẩn giao diện.</p><Link className="button button-outline" to="/">Quay lại dashboard</Link></div>;
 }
 
 function SettingsPage({ notify }) {

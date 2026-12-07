@@ -53,7 +53,7 @@ export function HotelDataProvider({ children }) {
       const [hotelResult, priceResult] = await Promise.all([
         supabase
           .from('hotels')
-          .select('id, name, city, area, stars, rating, image_url, room_types')
+          .select('id, name, city, area, stars, rating, rating_source_url, image_url, room_types')
           .order('name'),
         supabase
           .from('room_price_snapshots')
@@ -94,6 +94,7 @@ export function HotelDataProvider({ children }) {
           rating: hotel.rating === null || hotel.rating === undefined
             ? null
             : Number(hotel.rating),
+          ratingSourceUrl: hotel.rating_source_url || null,
           imageUrl: hotel.image_url || null,
           roomTypes,
           base: observations ? Math.round(priceTotals.get(hotel.id) / observations) : 0,
