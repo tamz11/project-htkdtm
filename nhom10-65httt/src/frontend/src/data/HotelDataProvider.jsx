@@ -35,14 +35,14 @@ function mapPriceRecord(record) {
 export function HotelDataProvider({ children }) {
   const [reloadVersion, setReloadVersion] = useState(0);
   const [state, setState] = useState(() => isSupabaseConfigured
-    ? { hotels: [], priceRecords: [], source: 'supabase', loading: true, error: null }
-    : { hotels: [], priceRecords: [], source: 'unconfigured', loading: false, error: null });
+    ? { hotels: [], priceRecords: [], performanceRecords: [], source: 'supabase', loading: true, error: null }
+    : { hotels: [], priceRecords: [], performanceRecords: [], source: 'unconfigured', loading: false, error: null });
 
   const refresh = useCallback(() => setReloadVersion((version) => version + 1), []);
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
-      setState({ hotels: [], priceRecords: [], source: 'unconfigured', loading: false, error: null });
+      setState({ hotels: [], priceRecords: [], performanceRecords: [], source: 'unconfigured', loading: false, error: null });
       return undefined;
     }
 
@@ -50,22 +50,38 @@ export function HotelDataProvider({ children }) {
     setState((current) => ({ ...current, loading: true, error: null }));
 
     async function loadData() {
-      const [hotelResult, priceResult] = await Promise.all([
+      const [hotelResult, priceResult, performanceResult] = await Promise.all([
         supabase
           .from('hotels')
-          .select('id, name, city, area, stars, rating, rating_source_url, image_url, room_types')
+          .select('id, name, city, area, stars, rating, rating_source_url, image_url, room_types, estimated_fields')
           .order('name'),
         supabase
           .from('room_price_snapshots')
           .select('id, hotel_id, room_type, price, currency, stay_date, captured_at, source_name, source_url, hotels(name, city, area, stars)')
           .order('captured_at', { ascending: false })
           .limit(5000),
+        supabase
+          .from('hotel_monthly_performance')
+          .select('id, hotel_id, report_month, rooms_available, rooms_sold, room_revenue, source_name, hotels(name, city)')
+          .order('report_month', { ascending: true })
+          .limit(5000),
       ]);
 
-      const error = hotelResult.error || priceResult.error;
+      const error = hotelResult.error || priceResult.error || performanceResult.error;
       if (error) throw error;
 
       const prices = (priceResult.data || []).map(mapPriceRecord);
+      const performanceRecords = (performanceResult.data || []).map((record) => ({
+        id: record.id,
+        hotelId: record.hotel_id,
+        hotel: record.hotels?.name || 'Khách sạn không xác định',
+        city: record.hotels?.city || '',
+        month: record.report_month,
+        roomsAvailable: Number(record.rooms_available),
+        roomsSold: Number(record.rooms_sold),
+        roomRevenue: Number(record.room_revenue),
+        source: record.source_name,
+      }));
       const priceTotals = new Map();
       const priceRooms = new Map();
 
@@ -97,13 +113,14 @@ export function HotelDataProvider({ children }) {
           ratingSourceUrl: hotel.rating_source_url || null,
           imageUrl: hotel.image_url || null,
           roomTypes,
+          estimatedFields: hotel.estimated_fields || [],
           base: observations ? Math.round(priceTotals.get(hotel.id) / observations) : 0,
           isLive: true,
         };
       });
 
       if (active) {
-        setState({ hotels: loadedHotels, priceRecords: prices, source: 'supabase', loading: false, error: null });
+        setState({ hotels: loadedHotels, priceRecords: prices, performanceRecords, source: 'supabase', loading: false, error: null });
       }
     }
 

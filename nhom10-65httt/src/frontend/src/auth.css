@@ -223,6 +223,30 @@
   font-size: 10px;
 }
 
+.estimate-badge {
+  display: inline-flex;
+  width: fit-content;
+  margin: 3px 0 7px;
+  padding: 4px 7px;
+  border: 1px solid #f1d8a8;
+  border-radius: 999px;
+  color: #825a13;
+  background: #fff8e9;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.estimate-notice {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid #f1d8a8;
+  border-radius: 7px;
+  color: #765314;
+  background: #fff8e9;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
 @media (max-width: 600px) {
   .auth-card {
     padding: 23px 20px;

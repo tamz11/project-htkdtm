@@ -82,6 +82,10 @@ Truy cập URL Vite hiển thị trong Terminal (thông thường là `http://lo
    npm run dev
    ```
 
+### Dữ liệu ước tính
+
+`src/database/supabase/estimated_hotel_data.sql` bổ sung khu vực, hạng sao, loại phòng và các đánh giá còn thiếu dưới dạng ước tính; các trường được ghi trong `estimated_fields`. Script cũng thêm giá tham khảo cho khách sạn chưa có snapshot, gắn nhãn trong `source_name` và đặt ngày lưu trú 30 ngày sau ngày chạy. `src/database/supabase/estimated_price_history.sql` thêm 11 snapshot ước tính mỗi khách sạn cho các tháng trước tháng hiện tại, giúp biểu đồ có chuỗi 12 tháng. `src/database/supabase/estimated_performance_data.sql` tạo 12 tháng dữ liệu vận hành ước tính cho biểu đồ doanh thu, ADR, công suất và RevPAR; đây không phải dữ liệu đặt phòng hay doanh thu thực. Trong chế độ phát triển cục bộ, nhãn ước tính được ẩn khỏi giao diện xem; bản production tiếp tục hiển thị nhãn, còn dữ liệu nguồn và CSV vẫn giữ thông tin ước tính.
+
 Khi có các biến môi trường hợp lệ, trang đọc dữ liệu khách sạn và snapshot giá từ Supabase; nếu chưa cấu hình, ứng dụng hiển thị trạng thái chưa có nguồn dữ liệu. Nếu truy vấn lỗi, ứng dụng hiển thị lỗi thay vì chuyển sang dữ liệu mẫu. Frontend chỉ dùng publishable/anon key; RLS kiểm tra role trong database trước mọi thao tác ghi. Không đặt `service_role` trong frontend.
 
 ### Danh mục cơ sở lưu trú mở tại TP. Hồ Chí Minh
