@@ -43,3 +43,21 @@ Chi tiết: `processed/hcmc_cleaning_log.md`.
 - 6 nhóm tên gần trùng trong bảng `hotels` nên được kiểm tra và hợp nhất trước khi phân tích.
 - Chưa có giá quan sát thực tế; cần ghi nhận thủ công một tập nhỏ khách sạn để thay thế dần giá ước tính.
 - Nguồn mở TP.HCM cập nhật 1 năm/lần; cần lưu snapshot theo thời điểm khi cập nhật.
+
+## 6. Chức năng "Nhập từ file" trên web
+
+Trang **Quản lý dữ liệu** → nút **Nhập từ file** (chỉ admin). Áp dụng các quy tắc ở mục 3 ngay trên trình duyệt, trước khi ghi vào Supabase.
+
+| Bước | Xử lý | Mã nguồn |
+| :--- | :--- | :--- |
+| Đọc file | `.xlsx` (read-excel-file) hoặc `.csv` (tự nhận dấu `,` `;` tab, BOM, `sep=`) | `services/priceImport.js` – `parseCsv`, `tableToRows` |
+| Ánh xạ cột | Nhận tên cột tiếng Anh/tiếng Việt, có hoặc không dấu; báo cột bắt buộc còn thiếu | `mapHeaders` |
+| Chuẩn hóa | Giá "7.500.000 đ" → 7500000, cộng thuế/phí; ngày dd/mm/yyyy → YYYY-MM-DD | `parseMoney`, `parseDate` |
+| Khớp khách sạn | Khớp chính xác → khớp mềm (bỏ dấu, bỏ tiền tố "Khách sạn") → gợi ý tên gần đúng | `matchHotel`, `similarity` |
+| Kiểm tra | Thiếu trường, giá ≤ 0 hoặc > 500 triệu, ngày sai, ngày ghi nhận tương lai | `validateRows` |
+| Trùng lặp | Trong file và với dữ liệu đã có (khách sạn, loại phòng, ngày lưu trú, nguồn, giá) | `duplicateKey` |
+| Bất thường | Giá lệch hơn 3 lần trung vị cùng khách sạn → cảnh báo | `validateRows` |
+| Nạp | Chỉ dòng hợp lệ, theo lô 200 dòng; ghi nhật ký vào `data_import_logs` nếu bảng đã có | `components/PriceImportDialog.jsx` |
+| Báo cáo | Tải CSV kết quả kiểm tra từng dòng | `buildReportCsv` |
+
+Kiểm thử: `npm test` trong `src/frontend` (tệp `tests/priceImport.test.js`, 10 ca kiểm thử).
