@@ -1,34 +1,34 @@
 # Thu thập và tiền xử lý dữ liệu – Trịnh Thị Vân
 
-Thư mục phục vụ nhiệm vụ: thu thập dữ liệu khách sạn, khảo sát nguồn dữ liệu và tiền xử lý dữ liệu (Đề cương mục 4, 5.1).
+Phần việc theo phân công: **thu thập dữ liệu khách sạn, tìm kiếm nguồn dữ liệu và tiền xử lý dữ liệu** (Đề cương mục 4, 5.1; `danhsachnhom.md`).
 
-## Cấu trúc
+Thư mục này bổ trợ cho hệ thống đã tích hợp của nhóm (Supabase + `src/backend`), không thay đổi mã nguồn chung.
 
-- `data_sources.md`: khảo sát và danh mục nguồn dữ liệu.
-- `data_dictionary.md`: từ điển dữ liệu cho bảng giá phòng thu thập.
-- `raw/price_collection.xlsx`: mẫu ghi nhận giá phòng quan sát thực tế (20 khách sạn × 3 loại phòng × 2 ngày lưu trú).
-- `raw/price_collection_simulated.xlsx`: **dữ liệu mô phỏng** (isSimulated = 1), dùng tạm để kiểm thử quy trình khi chưa có giá thực tế.
-- `scripts/generate_simulated.py`: sinh dữ liệu mô phỏng, giả định ghi trong sheet `gia_dinh_mo_phong`.
-- `scripts/preprocess.py`: làm sạch, chuẩn hóa, loại trùng, gắn cờ giá bất thường.
-- `processed/`: kết quả sau tiền xử lý (`price_records.csv`, `import_prices.csv`, `hotels.csv`, `cleaning_log.md`).
+## Nội dung
 
-## Trạng thái dữ liệu
-
-Dữ liệu trong `processed/` hiện là **dữ liệu mô phỏng**, chưa phải giá thu thập thực tế. Không trình bày các số liệu này như giá thực của khách sạn (Đề cương mục 3.3). Khi đã điền giá thực tế vào `raw/price_collection.xlsx`, chạy lại `preprocess.py` để thay thế.
+| Tệp | Mô tả |
+| :--- | :--- |
+| `data_sources.md` | Khảo sát và danh mục nguồn dữ liệu, giấy phép, giới hạn |
+| `data_dictionary.md` | Từ điển dữ liệu các bảng Supabase và tệp đã xử lý |
+| `data_processing.md` | Quy trình thu thập → làm sạch → nạp dữ liệu, quy tắc chất lượng |
+| `scripts/clean_hcmc_register.py` | Làm sạch danh mục cơ sở lưu trú TP.HCM (dữ liệu mở, CC0) |
+| `scripts/xlsx_to_ingest_json.py` | Chuyển giá thu thập thủ công sang JSON cho `src/backend/ingest-prices.js` |
+| `raw/price_collection.xlsx` | Mẫu ghi nhận giá phòng quan sát (điền thủ công) |
+| `processed/hcmc_hotels_clean.csv` | 293 cơ sở lưu trú sau làm sạch |
+| `processed/hcmc_duplicates.csv` | 15 dòng trùng đã gộp |
+| `processed/hcmc_cleaning_log.md` | Nhật ký xử lý và thống kê chất lượng |
 
 ## Chạy
 
 ```bash
-pip install pandas openpyxl
-python scripts/generate_simulated.py   # sinh dữ liệu mô phỏng
-python scripts/preprocess.py           # tiền xử lý
+cd nhom10-65httt/data_collection
+python scripts/clean_hcmc_register.py        # chỉ cần Python 3, không cài thêm
+pip install openpyxl
+python scripts/xlsx_to_ingest_json.py        # khi đã điền giá vào raw/price_collection.xlsx
 ```
 
-## Quy trình
+## Kết quả chính
 
-1. Khảo sát nguồn, ghi nhận điều khoản sử dụng.
-2. Ghi nhận giá quan sát theo mẫu, mỗi dòng một lần xem giá.
-3. Kiểm tra chất lượng: thiếu dữ liệu, trùng lặp, giá bất thường.
-4. Chuẩn hóa và xuất dữ liệu sạch theo cấu trúc bảng `fact_price` / `dim_hotel`.
-
-Danh sách khách sạn theo dõi lấy theo danh mục hiện có trong `src/frontend/src/data.js`.
+- Danh mục TP.HCM: 308 dòng nguồn → **293 cơ sở**; 15 dòng trùng; 12 tên có khoảng trắng thừa; 1 dòng thiếu đơn vị chủ quản.
+- Phát hiện **6 nhóm tên gần trùng** (chỉ khác tiền tố "Khách sạn" hoặc viết hoa), cần nhóm kiểm tra trước khi nạp.
+- Giá phòng, doanh thu, công suất trong hệ thống hiện là **dữ liệu ước tính** (`src/database/supabase/estimated_*.sql`), chưa phải dữ liệu thu thập thực tế.
