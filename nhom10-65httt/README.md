@@ -52,6 +52,7 @@ Truy cập URL Vite hiển thị trong Terminal (thông thường là `http://lo
 - Quản lý dữ liệu giá phòng: tìm kiếm, phân trang, thống kê bản ghi thiếu/trùng lặp và export CSV.
 - Phát hiện giá snapshot bất thường bằng cách đối chiếu với trung vị của tối thiểu 3 khách sạn cùng khu vực, hạng sao, loại phòng và ngày lưu trú; kết quả có thể lọc và xuất CSV để kiểm tra.
 - Bản đồ vị thế giá–công suất dạng bubble chart giúp nhận diện nhanh nhóm giá cao/thấp, công suất tốt và quy mô doanh thu tương đối.
+- AI phân tích dữ liệu theo role qua backend proxy; Gemini key không được đưa vào mã nguồn frontend và chỉ người dùng đã đăng nhập mới gọi được.
 
 ## 8. Lưu ý về dữ liệu
 
@@ -120,3 +121,25 @@ npm run ingest -- .\prices.json
 Tệp JSON cần là mảng object với `hotel_name`, `room_type`, `price`, `source_name`; có thể thêm `currency`, `stay_date`, `captured_at`, `source_url`. Tên khách sạn phải khớp chính xác với bảng `hotels`. Dùng công cụ này để nạp đầu ra từ nguồn/API mà nhóm được phép sử dụng; website nguồn và bộ thu thập tự động cần được xác định riêng.
 
 **Bảo mật:** `service_role` chỉ được dùng phía server và không được đặt trong `src/frontend`, commit hoặc chia sẻ. Frontend chỉ dùng publishable/anon key; bảng `hotels` và `room_price_snapshots` bật RLS để công khai đọc và chỉ admin mới ghi. Bảng `profiles` không cho client tự sửa role; việc đổi role qua RPC chỉ dành cho admin.
+
+### Cấu hình AI Gemini an toàn
+
+AI proxy dùng phiên Supabase để xác thực người gọi và đọc role từ `profiles`; mỗi tài khoản được giới hạn 10 yêu cầu trong 5 phút. Không đặt Gemini key trong biến `VITE_*`, frontend hoặc chat.
+
+1. Tạo `src/backend/.env` từ `src/backend/.env.example`. Điền `GEMINI_API_KEY` bằng key Gemini của bạn, `SUPABASE_URL` bằng Project URL, và `SUPABASE_ANON_KEY` bằng publishable/anon key đang dùng ở frontend. Không dùng `service_role` cho proxy AI.
+2. Mở Terminal thứ nhất tại `src/backend`, cài dependencies nếu chưa có và chạy proxy:
+
+   ```powershell
+   cd .\nhom10-65httt\src\backend
+   npm install
+   npm run ai:server
+   ```
+
+3. Mở Terminal thứ hai tại `src/frontend` và chạy Vite:
+
+   ```powershell
+   cd .\nhom10-65httt\src\frontend
+   npm run dev
+   ```
+
+Vite chuyển tiếp `/api` đến proxy cục bộ cổng 3001. Đăng nhập vào web để sử dụng AI. Khi triển khai production, cấu hình reverse proxy cùng origin chuyển tiếp `/api` tới backend; không mở endpoint AI công khai nếu chưa đặt sau cơ chế xác thực và giới hạn truy cập phù hợp.

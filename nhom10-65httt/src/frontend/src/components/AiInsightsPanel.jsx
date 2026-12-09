@@ -1,17 +1,19 @@
 import React, { useState } from 'react';
 import { Sparkles } from 'lucide-react';
+import { useAuth } from '../auth/AuthContext';
 import { useHotelData } from '../data/HotelDataProvider';
-import { analyzeHotelPerformance, isAiConfigured } from '../services/aiAssistant';
+import { analyzeHotelPerformance } from '../services/aiAssistant';
 import { buildAiBenchmarkSummary } from '../services/kpiInsights';
 
 export default function AiInsightsPanel({ role = 'user' }) {
+  const { session } = useAuth();
   const { hotels, priceRecords, performanceRecords } = useHotelData();
   const [question, setQuestion] = useState('');
   const [insight, setInsight] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const ready = isAiConfigured();
+  const ready = Boolean(session?.access_token);
   const hasSourceData = hotels.length > 0 || priceRecords.length > 0 || performanceRecords.length > 0;
   const quickPrompts = role === 'admin'
     ? [
@@ -31,7 +33,7 @@ export default function AiInsightsPanel({ role = 'user' }) {
     setError('');
     try {
       const payload = buildAiBenchmarkSummary(hotels, priceRecords, performanceRecords);
-      const result = await analyzeHotelPerformance(payload, question, role);
+      const result = await analyzeHotelPerformance(payload, question);
       setInsight(result);
     } catch (err) {
       setError(err.message || 'Không thể phân tích dữ liệu bằng AI.');
@@ -62,7 +64,12 @@ export default function AiInsightsPanel({ role = 'user' }) {
 
       {!ready && (
         <div className="read-only-note">
-          Chưa cấu hình <code>VITE_GEMINI_API_KEY</code> trong tệp <code>.env</code> của frontend.
+          Đăng nhập để dùng AI. Khóa Gemini được cấu hình ở backend trong <code>src/backend/.env</code>, không đặt trong frontend.
+        </div>
+      )}
+      {ready && (
+        <div className="read-only-note">
+          AI kết nối qua backend. Hãy đảm bảo backend đã chạy và có <code>GEMINI_API_KEY</code>.
         </div>
       )}
 
