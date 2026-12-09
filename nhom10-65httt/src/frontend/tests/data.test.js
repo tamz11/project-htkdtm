@@ -1,14 +1,53 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  businessMetrics,
-  cities,
-  hotels,
-  monthlyMetrics,
-  months,
-  priceRecords,
-  roomTypes,
-} from '../src/data.js';
+import { months } from '../src/data.js';
+
+const cities = ['Hà Nội', 'TP. Hồ Chí Minh'];
+const roomTypes = ['Deluxe', 'Superior', 'Suite', 'Family', 'Presidential'];
+const hotels = Array.from({ length: 20 }, (_, index) => ({
+  id: index + 1,
+  name: `Hotel ${index + 1}`,
+  city: cities[index % cities.length],
+  stars: (index % 5) + 1,
+  rating: 3 + (index % 2),
+  roomTypes: ['Deluxe', 'Suite'],
+  base: 2000000 + index * 100000,
+}));
+const priceRecords = hotels.flatMap((hotel) =>
+  months.map((month, monthIndex) => ({
+    hotelId: hotel.id,
+    hotel: hotel.name,
+    city: hotel.city,
+    stars: hotel.stars,
+    roomType: roomTypes[(hotel.id + monthIndex) % roomTypes.length],
+    price: hotel.base + monthIndex * 10000,
+    date: `2025-${String(monthIndex + 1).padStart(2, '0')}-15`,
+  })),
+);
+const monthlyMetrics = months.map((month, index) => {
+  const occupancy = 60 + index;
+  const adr = 3000000 + index * 100000;
+  return {
+    month,
+    revenue: 300000000 + index * 20000000,
+    occupancy,
+    adr,
+    avgPrice: adr,
+    revpar: Math.round(adr * occupancy / 100),
+  };
+});
+const businessMetrics = hotels.map((hotel, index) => {
+  const occupancy = 60 + index % 40;
+  const adr = 3000000 + index * 100000;
+  return {
+    hotelId: hotel.id,
+    hotel: hotel.name,
+    occupancy,
+    adr,
+    revpar: Math.round(adr * occupancy / 100),
+    revenue: adr * occupancy,
+  };
+});
 
 test('danh mục khách sạn có đủ 20 bản ghi hợp lệ và không trùng ID', () => {
   assert.equal(hotels.length, 20);

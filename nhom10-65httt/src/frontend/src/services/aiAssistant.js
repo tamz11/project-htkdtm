@@ -4,14 +4,14 @@
  */
 
 const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+const GEMINI_MODEL = 'gemini-2.0-flash';
 const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
 export function isAiConfigured() {
   return Boolean(GEMINI_API_KEY && GEMINI_API_KEY.trim().length > 0);
 }
 
-export async function analyzeHotelPerformance(metrics = [], question = '') {
+export async function analyzeHotelPerformance(metrics = [], question = '', role = 'user') {
   if (!isAiConfigured()) {
     throw new Error('Chưa cấu hình VITE_GEMINI_API_KEY trong tệp .env của frontend.');
   }
@@ -25,16 +25,23 @@ export async function analyzeHotelPerformance(metrics = [], question = '') {
     revenue: item.revenue || 0,
   }));
 
+  const isAdmin = role === 'admin';
   const userPrompt = question.trim()
-    ? `Yêu cầu cụ thể của quản trị viên: ${question}`
-    : 'Hãy tóm tắt tình hình kinh doanh nổi bật, chỉ ra khách sạn/giai đoạn có RevPAR tốt nhất và đề xuất 3 hành động điều chỉnh giá phòng hoặc tối ưu công suất.';
+    ? `Yêu cầu cụ thể của ${isAdmin ? 'quản trị viên' : 'người xem phân tích'}: ${question}`
+    : isAdmin
+      ? 'Tập trung vào kiểm soát dữ liệu, phát hiện ngoại lệ snapshot giá, khách sạn có công suất/RevPAR bất thường và đề xuất 3 ưu tiên vận hành.'
+      : 'Tập trung vào quyết định tham khảo: khách sạn đáng quan tâm, cơ hội định giá, rủi ro công suất và 3 bước hành động ngắn hạn.';
 
   const prompt = [
-    'Bạn là chuyên gia phân tích dữ liệu kinh doanh khách sạn (Hotel Revenue & BI Analyst).',
-    'Dưới đây là dữ liệu hiệu quả kinh doanh trích xuất từ hệ thống Hotel BI (đơn vị tiền tệ VNĐ):',
+    isAdmin
+      ? 'Bạn là giám sát dữ liệu và vận hành doanh thu khách sạn cho cấp quản trị.'
+      : 'Bạn là trợ lý tư vấn kinh doanh khách sạn cho người dùng xem báo cáo.',
+    'Dữ liệu dưới đây được trích xuất từ hệ thống Hotel BI (đơn vị tiền tệ VNĐ). Chỉ kết luận trên dữ liệu cung cấp; không suy đoán dữ liệu thiếu.',
     JSON.stringify(summaryPayload),
     userPrompt,
-    'Trình bày bằng tiếng Việt ngắn gọn, rõ ràng theo từng gạch đầu dòng với số liệu cụ thể.',
+    isAdmin
+      ? 'Trả lời theo 4 mục ngắn: "Tín hiệu dữ liệu", "Khách sạn cần ưu tiên", "Rủi ro/vấn đề", "Hành động quản trị". Mỗi mục có tối đa 3 gạch đầu dòng.'
+      : 'Trả lời theo 4 mục ngắn: "Điểm đáng chú ý", "Cơ hội", "Rủi ro", "Bước tiếp theo". Mỗi mục có tối đa 3 gạch đầu dòng; ưu tiên nội dung dễ hành động.',
   ].join('\n\n');
 
   const response = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(GEMINI_API_KEY)}`, {

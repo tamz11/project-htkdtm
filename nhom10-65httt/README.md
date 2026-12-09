@@ -42,6 +42,7 @@ Truy cập URL Vite hiển thị trong Terminal (thông thường là `http://lo
 ## 7. Chức năng hiện có
 
 - Dashboard KPI và biểu đồ giá phòng, doanh thu, phân khúc và công suất.
+- Dashboard có ma trận công suất–RevPAR theo trung vị danh mục và biểu đồ radar chuẩn hóa để so sánh khách sạn dẫn đầu.
 - Phân tích giá phòng với bộ lọc thành phố, hạng sao, loại phòng, tìm kiếm và phân trang.
 - Phân tích doanh thu, ADR, Occupancy Rate, RevPAR và xếp hạng khách sạn.
 - Danh mục/chi tiết khách sạn và so sánh tối đa 5 khách sạn.
@@ -49,6 +50,8 @@ Truy cập URL Vite hiển thị trong Terminal (thông thường là `http://lo
 - Đăng ký/đăng nhập email-mật khẩu qua Supabase Auth; dashboard và danh mục vẫn cho phép khách chưa đăng nhập xem dữ liệu.
 - Phân quyền `user` (chỉ xem) và `admin` (CRUD khách sạn, snapshot giá và quản lý role).
 - Quản lý dữ liệu giá phòng: tìm kiếm, phân trang, thống kê bản ghi thiếu/trùng lặp và export CSV.
+- Phát hiện giá snapshot bất thường bằng cách đối chiếu với trung vị của tối thiểu 3 khách sạn cùng khu vực, hạng sao, loại phòng và ngày lưu trú; kết quả có thể lọc và xuất CSV để kiểm tra.
+- Bản đồ vị thế giá–công suất dạng bubble chart giúp nhận diện nhanh nhóm giá cao/thấp, công suất tốt và quy mô doanh thu tương đối.
 
 ## 8. Lưu ý về dữ liệu
 

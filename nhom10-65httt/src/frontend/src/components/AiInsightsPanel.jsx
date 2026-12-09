@@ -4,7 +4,7 @@ import { useHotelData } from '../data/HotelDataProvider';
 import { analyzeHotelPerformance, isAiConfigured } from '../services/aiAssistant';
 import { buildAiBenchmarkSummary } from '../services/kpiInsights';
 
-export default function AiInsightsPanel() {
+export default function AiInsightsPanel({ role = 'user' }) {
   const { hotels, priceRecords, performanceRecords } = useHotelData();
   const [question, setQuestion] = useState('');
   const [insight, setInsight] = useState('');
@@ -13,6 +13,17 @@ export default function AiInsightsPanel() {
 
   const ready = isAiConfigured();
   const hasSourceData = hotels.length > 0 || priceRecords.length > 0 || performanceRecords.length > 0;
+  const quickPrompts = role === 'admin'
+    ? [
+        'Snapshot nào có dấu hiệu bất thường cần kiểm tra?',
+        'Khách sạn nào nên ưu tiên can thiệp công suất hôm nay?',
+        'Lập danh sách 3 công việc vận hành dựa trên dữ liệu.',
+      ]
+    : [
+        'Khách sạn nào có vị thế giá đáng theo dõi?',
+        'Cơ hội tăng giá đang ở phân khúc nào?',
+        'Rủi ro công suất nào cần lưu ý trong kỳ tới?',
+      ];
 
   async function handleAnalyze(event) {
     event.preventDefault();
@@ -20,7 +31,7 @@ export default function AiInsightsPanel() {
     setError('');
     try {
       const payload = buildAiBenchmarkSummary(hotels, priceRecords, performanceRecords);
-      const result = await analyzeHotelPerformance(payload, question);
+      const result = await analyzeHotelPerformance(payload, question, role);
       setInsight(result);
     } catch (err) {
       setError(err.message || 'Không thể phân tích dữ liệu bằng AI.');
@@ -33,8 +44,10 @@ export default function AiInsightsPanel() {
     <section className="panel panel-full">
       <div className="panel-heading">
         <div>
-          <h2>Trợ lý phân tích dữ liệu Gemini AI</h2>
-          <p>Đánh giá biến động giá phòng, công suất và đề xuất tối ưu RevPAR từ dữ liệu Supabase</p>
+          <h2>{role === 'admin' ? 'AI giám sát vận hành & dữ liệu' : 'AI tư vấn cơ hội khách sạn'}</h2>
+          <p>{role === 'admin'
+            ? 'Kiểm soát ngoại lệ, ưu tiên công việc vận hành và phát hiện rủi ro trong snapshot'
+            : 'Tóm tắt cơ hội thị trường, rủi ro công suất và bước xem xét tiếp theo'}</p>
         </div>
         <button
           type="button"
@@ -59,10 +72,24 @@ export default function AiInsightsPanel() {
           style={{ flex: 1 }}
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
-          placeholder="Nhập câu hỏi phân tích (vd: Khách sạn nào cần điều chỉnh giá cuối tuần?)..."
+          placeholder={role === 'admin'
+            ? 'Ví dụ: Snapshot nào bất thường? Công việc vận hành ưu tiên hôm nay?'
+            : 'Ví dụ: Khách sạn nào phù hợp để theo dõi hoặc có rủi ro công suất?'}
           disabled={!ready || loading}
         />
       </form>
+      <div className="ai-quick-prompts" aria-label="Câu hỏi gợi ý">
+        {quickPrompts.map((prompt) => (
+          <button
+            type="button"
+            key={prompt}
+            onClick={() => setQuestion(prompt)}
+            disabled={!ready || loading}
+          >
+            {prompt}
+          </button>
+        ))}
+      </div>
 
       {error && <div className="auth-error" role="alert">{error}</div>}
 

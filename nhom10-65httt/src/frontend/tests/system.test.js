@@ -36,11 +36,13 @@ test('App.jsx khai báo đầy đủ các tuyến đường (routes) và tích h
   const expectedRoutes = [
     'path="/"',
     'path="/prices"',
+    'path="/anomalies"',
     'path="/revenue"',
     'path="/performance"',
     'path="/hotels"',
     'path="/hotels/:hotelId"',
     'path="/competitors"',
+    'path="/insights"',
     'path="/reports"',
     'path="/data"',
     'path="/settings"',
@@ -50,9 +52,8 @@ test('App.jsx khai báo đầy đủ các tuyến đường (routes) và tích h
     assert.ok(appSource.includes(route), `Thiếu route: ${route}`);
   }
 
-  assert.ok(appSource.includes("from './kpiAnalytics'"));
-  assert.ok(appSource.includes('getDashboardSummary'));
-  assert.ok(appSource.includes('filterPriceRecords'));
-  assert.ok(appSource.includes('rankHotelsByRevpar'));
-  assert.ok(appSource.includes('parseImportedPriceRows'));
+  assert.ok(appSource.includes("from './services/kpiInsights'"));
+  assert.ok(appSource.includes('buildSmartInsights'));
+  assert.ok(appSource.includes('calculateRevenueScenario'));
+  assert.ok(appSource.includes("from './components/AiInsightsPanel'"));
 });

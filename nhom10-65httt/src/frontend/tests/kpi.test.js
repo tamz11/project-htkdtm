@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { businessMetrics, hotels, monthlyMetrics, months, priceRecords } from '../src/data.js';
+import { months } from '../src/data.js';
 import {
   buildCsvContent,
   calculateAdr,
@@ -16,6 +16,57 @@ import {
   rankHotelsByRevpar,
   revenueLabel,
 } from '../src/kpiAnalytics.js';
+import {
+  buildSmartInsights,
+  calculateRevenueScenario,
+} from '../src/services/kpiInsights.js';
+
+const hotels = Array.from({ length: 20 }, (_, index) => ({
+  id: index + 1,
+  name: `Hotel ${index + 1}`,
+  city: index % 2 ? 'Hà Nội' : 'TP. Hồ Chí Minh',
+  stars: (index % 4) + 2,
+  rating: 4,
+  roomTypes: ['Deluxe', 'Suite'],
+  base: 2000000 + index * 100000,
+}));
+
+const priceRecords = hotels.flatMap((hotel) => months.map((month, monthIndex) => ({
+  hotelId: hotel.id,
+  hotel: hotel.name,
+  city: hotel.city,
+  stars: hotel.stars,
+  roomType: monthIndex % 2 ? 'Suite' : 'Deluxe',
+  price: hotel.base + monthIndex * 50000,
+  month,
+  monthIndex,
+  date: `2025-${String(monthIndex + 1).padStart(2, '0')}-15`,
+})));
+
+const monthlyMetrics = months.map((month, index) => {
+  const occupancy = 55 + index * 2;
+  const adr = 2500000 + index * 100000;
+  return {
+    month,
+    revenue: 300000000 + index * 20000000,
+    occupancy,
+    adr,
+    avgPrice: adr,
+    revpar: Math.round(adr * occupancy / 100),
+  };
+});
+
+const businessMetrics = hotels.map((hotel, index) => {
+  const occupancy = 60 + index;
+  const adr = 3000000 + index * 100000;
+  return {
+    hotelId: hotel.id,
+    hotel: hotel.name,
+    occupancy,
+    adr,
+    revpar: Math.round(adr * occupancy / 100),
+  };
+});
 
 test('tính toán đúng các chỉ số KPI cốt lõi (ADR, Occupancy, RevPAR, Growth)', () => {
   assert.equal(calculateAdr(300000000, 100), 3000000);
@@ -68,15 +119,15 @@ test('bộ lọc giá phòng hoạt động chính xác theo khu vực, hạng s
 
   const ranged = filterPriceRecords(priceRecords, {
     room: 'Suite',
-    minPrice: '5000000',
-    maxPrice: '10000000',
+    minPrice: '2000000',
+    maxPrice: '4000000',
   });
   assert.ok(ranged.length > 0);
-  assert.ok(ranged.every((r) => r.roomType === 'Suite' && r.price >= 5000000 && r.price <= 10000000));
+  assert.ok(ranged.every((r) => r.roomType === 'Suite' && r.price >= 2000000 && r.price <= 4000000));
 
-  const searched = filterPriceRecords(priceRecords, { search: 'metropole' });
+  const searched = filterPriceRecords(priceRecords, { search: 'hotel 10' });
   assert.equal(searched.length, 12);
-  assert.ok(searched.every((r) => r.hotel.includes('Metropole')));
+  assert.ok(searched.every((r) => r.hotel.includes('Hotel 10')));
 
   const empty = filterPriceRecords(priceRecords, { search: 'khong-ton-tai-xyz' });
   assert.equal(empty.length, 0);
@@ -94,9 +145,9 @@ test('phân tích dữ liệu nhập CSV/Excel hỗ trợ cột tiếng Anh, ti�
   const imported = parseImportedPriceRows(
     [
       ['Khách sạn', 'Loại phòng', 'Giá', 'Ngày'],
-      ['Sofitel Legend Metropole', 'Suite', '8,500,000 đ', '2025-07-20'],
+      ['Hotel 1', 'Suite', '8,500,000 đ', '2025-07-20'],
       ['Khách sạn không tồn tại', 'Deluxe', '2000000', '2025-07-20'],
-      ['Lotte Hotel Hanoi', 'Deluxe', '-100', '2025-07-20'],
+      ['Hotel 2', 'Deluxe', '-100', '2025-07-20'],
     ],
     hotels,
     months,
@@ -125,4 +176,34 @@ test('tạo nội dung CSV có UTF-8 BOM và escape dấu ngoặc kép đúng ch
   assert.ok(csv.startsWith('\ufeffhotel,price\r\n'));
   assert.ok(csv.includes('"Hotel ""A""","2500000"'));
   assert.equal(buildCsvContent([]), '');
+});
+
+test('trí tuệ cơ hội tạo khuyến nghị tăng hoặc giảm giá theo công suất và phân khúc', () => {
+  const hotelList = [
+    { id: 1, name: 'Hotel A', city: 'TP.HCM', stars: 4, base: 2000000 },
+  ];
+  const priceList = [
+    { hotelId: 1, hotel: 'Hotel A', city: 'TP.HCM', stars: 4, price: 2000000 },
+  ];
+  const performance = [
+    { hotelId: 1, hotel: 'Hotel A', city: 'TP.HCM', roomRevenue: 300000000, roomsSold: 100, roomsAvailable: 120 },
+  ];
+
+  const insights = buildSmartInsights(hotelList, priceList, performance);
+  assert.equal(insights.length, 1);
+  assert.equal(insights[0].hotelId, 1);
+  assert.equal(insights[0].occupancy, 83.3);
+  assert.equal(insights[0].title, 'Cơ hội tăng giá');
+  assert.equal(insights[0].targetPrice, 2100000);
+});
+
+test('mô phỏng doanh thu tính đúng phòng bán và doanh thu dự kiến', () => {
+  const scenario = calculateRevenueScenario({
+    price: 2000000,
+    roomsAvailable: 100,
+    occupancy: 75,
+    nights: 30,
+  });
+  assert.equal(scenario.soldRooms, 2250);
+  assert.equal(scenario.revenue, 4500000000);
 });
