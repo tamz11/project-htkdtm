@@ -4,7 +4,7 @@ import {
   Activity, Bell, Building2, CalendarDays, ChevronDown, ChevronLeft, ChevronRight,
   ChevronsLeft, CircleHelp, Download, FileBarChart2, Filter, LayoutDashboard, LogOut,
   Menu, Pencil, Plus, Search, Settings, Shield, Star, TableProperties, Target, Trash2,
-  TrendingUp, Users,
+  TrendingUp, Upload, Users,
 } from 'lucide-react';
 import {
   Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer,
@@ -15,6 +15,7 @@ import AuthPage from './auth/AuthPage';
 import { useAuth } from './auth/AuthContext';
 import { useHotelData } from './data/HotelDataProvider';
 import { supabase } from './services/supabase';
+import PriceImportDialog from './components/PriceImportDialog';
 
 const money = (value) => new Intl.NumberFormat('vi-VN').format(value || 0);
 const compactMoney = (value) => `${(value / 1000000).toFixed(1)} tr`;
@@ -615,6 +616,7 @@ function DataManagement({ notify }) {
   const [page, setPage] = useState(1);
   const [editingPrice, setEditingPrice] = useState(null);
   const [showPriceEditor, setShowPriceEditor] = useState(false);
+  const [showPriceImport, setShowPriceImport] = useState(false);
   const filtered = priceRecords.filter((row) =>
     row.hotel.toLowerCase().includes(query.toLowerCase()) ||
     row.city.toLowerCase().includes(query.toLowerCase()) ||
@@ -641,7 +643,7 @@ function DataManagement({ notify }) {
     }
   };
   return <>
-    <PageHeading eyebrow="QUẢN TRỊ DỮ LIỆU" title="Quản lý dữ liệu" description="Tra cứu snapshot giá đã ghi nhận trong Supabase." action={<div className="heading-actions">{role === 'admin' && <button className="button button-primary" onClick={() => { setEditingPrice(null); setShowPriceEditor(true); }} disabled={!hotels.length}><Plus size={15} />Thêm giá phòng</button>}<button className="button button-outline" onClick={refresh} disabled={source !== 'supabase'}>Làm mới Supabase</button></div>} />
+    <PageHeading eyebrow="QUẢN TRỊ DỮ LIỆU" title="Quản lý dữ liệu" description="Tra cứu snapshot giá đã ghi nhận trong Supabase." action={<div className="heading-actions">{role === 'admin' && <button className="button button-primary" onClick={() => { setEditingPrice(null); setShowPriceEditor(true); }} disabled={!hotels.length}><Plus size={15} />Thêm giá phòng</button>}{role === 'admin' && <button className="button button-outline" onClick={() => setShowPriceImport(true)} disabled={!hotels.length}><Upload size={15} />Nhập từ file</button>}<button className="button button-outline" onClick={refresh} disabled={source !== 'supabase'}>Làm mới Supabase</button></div>} />
     <div className="data-stats"><Metric label="Bản ghi giá" value={money(priceRecords.length)} note="Snapshot trong Supabase" /><Metric label="Khách sạn" value={money(hotels.length)} note="Danh mục Supabase" /><Metric label="Bản ghi trùng lặp" value={money(duplicates)} note="Theo khách sạn, loại phòng, ngày" /><Metric label="Thiếu trường bắt buộc" value={money(incomplete)} note="Trong các snapshot hiện có" /></div>
     <Panel title="Kho dữ liệu giá phòng" subtitle={`${filtered.length} bản ghi phù hợp`} action={<div className="data-actions"><label className="table-search"><Search size={14} /><input value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Tìm kiếm dữ liệu..." /></label><button className="button button-outline" onClick={exportData} disabled={!filtered.length}><Download size={15} />Export CSV</button></div>}>
       {source === 'unconfigured'
@@ -651,6 +653,7 @@ function DataManagement({ notify }) {
       <Pagination page={page} total={filtered.length} onChange={setPage} />
     </Panel>
     {showPriceEditor && <PriceEditor price={editingPrice} hotels={hotels} onClose={() => setShowPriceEditor(false)} onSaved={refresh} notify={notify} />}
+    {showPriceImport && <PriceImportDialog hotels={hotels} existing={priceRecords} onClose={() => setShowPriceImport(false)} onImported={refresh} notify={notify} />}
   </>;
 }
 
