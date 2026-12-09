@@ -1,26 +1,74 @@
-# Từ điển dữ liệu – Bảng giá phòng quan sát
+# Từ điển dữ liệu
 
-| Cột | Ý nghĩa | Kiểu | Đơn vị / định dạng | Bắt buộc | Ánh xạ CSDL |
-| :--- | :--- | :--- | :--- | :-: | :--- |
-| hotel | Tên khách sạn | Text | Khớp danh mục khách sạn | Có | dim_hotel.hotel_name |
-| city | Thành phố | Text | | Có | dim_hotel.city |
-| area | Quận/khu vực | Text | | Có | dim_hotel.area |
-| stars | Hạng sao | Số nguyên | 1–5 | Có | dim_hotel.star_rating |
-| rating | Điểm đánh giá | Số thực | Thang 0–5 | Không | dim_hotel.guest_rating |
-| roomType | Loại phòng | Text | | Có | dim_room.room_type_name |
-| price | Giá quan sát | Số nguyên | VND / đêm | Có | fact_price.observed_price_vnd |
-| taxFee | Thuế/phí chưa gồm trong giá | Số nguyên | VND, 0 nếu đã gồm | Có | fact_price.tax_fee_vnd |
-| observedDate | Ngày xem giá | Ngày | YYYY-MM-DD | Có | fact_price.observed_date_id |
-| stayDate | Ngày lưu trú (nhận phòng) | Ngày | YYYY-MM-DD | Có | fact_price.stay_date_id |
-| guests | Số khách | Số nguyên | Người | Có | fact_price.guest_count |
-| channel | Kênh ghi nhận giá | Text | Booking / Agoda / Website | Có | dim_channel.channel_name |
-| cancellation | Điều kiện hủy | Text | | Có | fact_price.cancellation_policy |
-| url | Đường dẫn trang đã xem | Text | | Không | |
-| note | Ghi chú | Text | | Không | |
-| isSimulated | 1 = dữ liệu mô phỏng, 0 = thu thập thực tế | Số nguyên | 0/1 | Có | fact_price.is_simulated |
+Theo `src/database/supabase/schema.sql` của nhóm và các tệp trong `processed/`.
 
-## Quy tắc chất lượng dự kiến
+## Bảng `hotels` (Supabase)
 
-- Bỏ dòng thiếu `hotel`, `roomType`, `price`, `stayDate`.
-- Bản ghi trùng: cùng `hotel`, `roomType`, `stayDate`, `observedDate`, `channel` → giữ một dòng.
-- Giá bất thường: ngoài khoảng Q1 − 1,5·IQR đến Q3 + 1,5·IQR theo từng khách sạn → kiểm tra lại, ghi vào nhật ký xử lý.
+| Cột | Kiểu | Bắt buộc | Ý nghĩa | Nguồn |
+| :--- | :--- | :-: | :--- | :--- |
+| id | bigint | Có | Khóa chính tự tăng | Hệ thống |
+| name | text, duy nhất | Có | Tên cơ sở lưu trú | Nguồn 1 hoặc nhập tay |
+| city | text | Có | Thành phố | Nguồn 1 gán "TP. Hồ Chí Minh" |
+| area | text | Không | Quận/khu vực | Ước tính nếu có trong `estimated_fields` |
+| stars | smallint 1–5 | Không | Hạng sao | Ước tính nếu có trong `estimated_fields` |
+| rating | numeric 0–5 | Không | Điểm đánh giá | Ước tính / `rating_source_url` |
+| rating_source_url | text | Không | Đường dẫn nguồn điểm đánh giá | |
+| image_url | text | Không | Ảnh minh họa | |
+| room_types | text[] | Có (mặc định rỗng) | Danh sách loại phòng | Ước tính |
+| estimated_fields | text[] | Có (mặc định rỗng) | Tên các cột là giá trị ước tính | Hệ thống |
+| created_at | timestamptz | Có | Thời điểm tạo | Hệ thống |
+
+## Bảng `room_price_snapshots` (Supabase)
+
+| Cột | Kiểu | Bắt buộc | Ý nghĩa | Đơn vị |
+| :--- | :--- | :-: | :--- | :--- |
+| id | bigint | Có | Khóa chính | |
+| hotel_id | bigint → hotels.id | Có | Khách sạn | |
+| room_type | text | Có | Loại phòng | |
+| price | numeric(12,2) > 0 | Có | Giá quan sát 1 đêm | VND |
+| currency | text | Có | Đơn vị tiền tệ | Mặc định VND |
+| stay_date | date | Không | Ngày lưu trú | YYYY-MM-DD |
+| captured_at | timestamptz | Có | Thời điểm ghi nhận giá | |
+| source_name | text | Có | Nguồn / nhãn ước tính | |
+| source_url | text | Không | Đường dẫn trang đã xem | |
+| created_at | timestamptz | Có | Thời điểm nạp | |
+
+## Bảng `hotel_monthly_performance` (Supabase, dữ liệu ước tính)
+
+| Cột | Kiểu | Bắt buộc | Ý nghĩa |
+| :--- | :--- | :-: | :--- |
+| hotel_id | bigint → hotels.id | Có | Khách sạn |
+| report_month | date (ngày 01) | Có | Tháng báo cáo |
+| rooms_available | integer > 0 | Có | Số phòng sẵn có trong tháng |
+| rooms_sold | integer, ≤ rooms_available | Có | Số phòng đã bán |
+| room_revenue | numeric(14,2) | Có | Doanh thu phòng (VND) |
+| source_name | text | Có | Nguồn / nhãn ước tính |
+
+KPI suy ra: Occupancy = rooms_sold / rooms_available; ADR = room_revenue / rooms_sold; RevPAR = room_revenue / rooms_available.
+
+## Tệp `processed/hcmc_hotels_clean.csv`
+
+| Cột | Ý nghĩa |
+| :--- | :--- |
+| name | Tên sau chuẩn hóa khoảng trắng, Unicode NFC (khớp `hotels.name`) |
+| display_name | Tên viết hoa chữ cái đầu, để hiển thị |
+| city | TP. Hồ Chí Minh |
+| parent_company | Đơn vị chủ quản (`trucThuoc`) |
+| type | Loại hình (`moTa`) |
+| source_row | Số thứ tự dòng trong tệp nguồn |
+| duplicate_count | Số dòng trùng đã gộp vào dòng này |
+| source_name, source_updated_at | Nguồn và ngày cập nhật nguồn |
+| near_duplicate_flag | 1 = có tên gần trùng cần kiểm tra thủ công |
+
+## Tệp `raw/price_collection.xlsx` (thu thập thủ công)
+
+| Cột | Ánh xạ `room_price_snapshots` |
+| :--- | :--- |
+| hotel | hotel_id (qua hotels.name) |
+| roomType | room_type |
+| price + taxFee | price |
+| stayDate | stay_date |
+| observedDate | captured_at |
+| channel | source_name |
+| url | source_url |
+| city, area, stars, rating, guests, cancellation, note | Lưu tham khảo, không nạp |
