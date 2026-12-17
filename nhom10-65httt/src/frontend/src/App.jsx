@@ -19,6 +19,7 @@ import { supabase } from './services/supabase';
 import PriceImportDialog from './components/PriceImportDialog';
 import AiInsightsPanel from './components/AiInsightsPanel';
 import SupersetBiPage from './components/SupersetBiPage';
+import DecisionAnalyticsPage from './components/DecisionAnalyticsPage';
 import {
   buildCompetitorBenchmark,
   buildHotelBenchmarkComparison,
@@ -71,7 +72,7 @@ const NAV_GROUPS = [
     id: 'analysis',
     label: 'Phân tích kinh doanh',
     icon: Activity,
-    paths: ['/prices', '/revenue', '/performance', '/hotels', '/competitors', '/favorites', '/superset'],
+    paths: ['/prices', '/revenue', '/performance', '/hotels', '/competitors', '/favorites', '/superset', '/segmentation', '/ranking', '/correlation'],
     items: [
       { label: 'Phân tích giá phòng', path: '/prices', icon: TrendingUp },
       { label: 'Phân tích doanh thu', path: '/revenue', icon: FileBarChart2 },
@@ -79,6 +80,9 @@ const NAV_GROUPS = [
       { label: 'Danh sách khách sạn', path: '/hotels', icon: Building2 },
       { label: 'Khách sạn yêu thích', path: '/favorites', icon: Heart, userOnly: true },
       { label: 'So sánh khách sạn', path: '/competitors', icon: Activity },
+      { label: 'Phân cụm K-Means', path: '/segmentation', icon: Activity },
+      { label: 'Xếp hạng TOPSIS', path: '/ranking', icon: Target },
+      { label: 'Tương quan Pearson', path: '/correlation', icon: TrendingUp },
       { label: 'Superset BI (Nhúng)', path: '/superset', icon: LayoutDashboard },
     ],
   },
@@ -312,6 +316,9 @@ function App() {
                 <Route path="/favorites" element={role === 'admin' ? <AccessDenied /> : <HotelAnalysis notify={notify} favoritesOnly favoriteHotelIds={favoriteHotelIds} onToggleFavorite={toggleFavorite} />} />
                 <Route path="/hotels/:hotelId" element={<HotelDetail />} />
                 <Route path="/competitors" element={<CompetitorAnalysis notify={notify} />} />
+                <Route path="/segmentation" element={<DecisionAnalyticsPage mode="segmentation" />} />
+                <Route path="/ranking" element={<DecisionAnalyticsPage mode="ranking" />} />
+                <Route path="/correlation" element={<DecisionAnalyticsPage mode="correlation" />} />
                 <Route path="/superset" element={<SupersetBiPage />} />
                 <Route path="/insights" element={<InsightWorkbench role={role} />} />
                 <Route path="/reports" element={role === 'admin' ? <Reports notify={notify} /> : <AccessDenied />} />
