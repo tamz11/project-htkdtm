@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   Activity, Bell, Building2, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Heart,
-  ChevronsLeft, CircleHelp, Download, FileBarChart2, Filter, LayoutDashboard, LogOut,
+  ChevronsLeft, CircleHelp, Download, FileBarChart2, Filter, LayoutDashboard, LogOut, MapPin,
   Menu, Moon, Pencil, Plus, Search, Settings, Shield, Star, Sun, TableProperties, Target, Trash2,
   TrendingUp, Upload, Users, Sparkles,
 } from 'lucide-react';
@@ -20,6 +20,8 @@ import PriceImportDialog from './components/PriceImportDialog';
 import AiInsightsPanel from './components/AiInsightsPanel';
 import SupersetBiPage from './components/SupersetBiPage';
 import DecisionAnalyticsPage from './components/DecisionAnalyticsPage';
+import PerformanceDataPanel from './components/PerformanceDataPanel';
+import HotelMapPage from './components/HotelMapPage';
 import {
   buildCompetitorBenchmark,
   buildHotelBenchmarkComparison,
@@ -72,7 +74,7 @@ const NAV_GROUPS = [
     id: 'analysis',
     label: 'Phân tích kinh doanh',
     icon: Activity,
-    paths: ['/prices', '/revenue', '/performance', '/hotels', '/competitors', '/favorites', '/superset', '/segmentation', '/ranking', '/correlation'],
+    paths: ['/prices', '/revenue', '/performance', '/hotels', '/competitors', '/favorites', '/superset', '/segmentation', '/ranking', '/correlation', '/map'],
     items: [
       { label: 'Phân tích giá phòng', path: '/prices', icon: TrendingUp },
       { label: 'Phân tích doanh thu', path: '/revenue', icon: FileBarChart2 },
@@ -84,6 +86,7 @@ const NAV_GROUPS = [
       { label: 'Xếp hạng TOPSIS', path: '/ranking', icon: Target },
       { label: 'Tương quan Pearson', path: '/correlation', icon: TrendingUp },
       { label: 'Superset BI (Nhúng)', path: '/superset', icon: LayoutDashboard },
+      { label: 'Bản đồ khách sạn', path: '/map', icon: MapPin },
     ],
   },
   {
@@ -320,6 +323,7 @@ function App() {
                 <Route path="/ranking" element={<DecisionAnalyticsPage mode="ranking" />} />
                 <Route path="/correlation" element={<DecisionAnalyticsPage mode="correlation" />} />
                 <Route path="/superset" element={<SupersetBiPage />} />
+                <Route path="/map" element={<HotelMapPage />} />
                 <Route path="/insights" element={<InsightWorkbench role={role} />} />
                 <Route path="/reports" element={role === 'admin' ? <Reports notify={notify} /> : <AccessDenied />} />
                 <Route path="/data" element={role === 'admin' ? <DataManagement notify={notify} /> : <AccessDenied />} />
@@ -1907,13 +1911,17 @@ function ReportPreview({ report, data, showAll = false }) {
 }
 
 function DataManagement({ notify }) {
-  const { hotels, priceRecords, source, refresh } = useHotelData();
+  const { hotels, priceRecords, performanceRecords, source, refresh } = useHotelData();
   const { role } = useAuth();
+  const [activeTab, setActiveTab] = useState('prices');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const [editingPrice, setEditingPrice] = useState(null);
   const [showPriceEditor, setShowPriceEditor] = useState(false);
   const [showPriceImport, setShowPriceImport] = useState(false);
+  const [editingPerformance, setEditingPerformance] = useState(null);
+  const [showPerformanceEditor, setShowPerformanceEditor] = useState(false);
+  const [showPerformanceImport, setShowPerformanceImport] = useState(false);
   const filtered = priceRecords.filter((row) =>
     row.hotel.toLowerCase().includes(query.toLowerCase()) ||
     row.city.toLowerCase().includes(query.toLowerCase()) ||
@@ -1939,16 +1947,60 @@ function DataManagement({ notify }) {
       notify(deleteError.message || 'Không thể xóa snapshot giá.', 'error');
     }
   };
+  const headingAction = activeTab === 'prices'
+    ? (
+      <div className="heading-actions">
+        {role === 'admin' && <button className="button button-primary" onClick={() => { setEditingPrice(null); setShowPriceEditor(true); }} disabled={!hotels.length}><Plus size={15} />Thêm giá phòng</button>}
+        {role === 'admin' && <button className="button button-outline" onClick={() => setShowPriceImport(true)} disabled={!hotels.length}><Upload size={15} />Nhập từ file</button>}
+        <button className="button button-outline" onClick={refresh} disabled={source !== 'supabase'}>Làm mới dữ liệu</button>
+      </div>
+    )
+    : (
+      <div className="heading-actions">
+        {role === 'admin' && <button className="button button-primary" onClick={() => { setEditingPerformance(null); setShowPerformanceEditor(true); }} disabled={!hotels.length}><Plus size={15} />Thêm kỳ vận hành</button>}
+        {role === 'admin' && <button className="button button-outline" onClick={() => setShowPerformanceImport(true)} disabled={!hotels.length}><Upload size={15} />Nhập từ file</button>}
+        <button className="button button-outline" onClick={refresh} disabled={source !== 'supabase'}>Làm mới dữ liệu</button>
+      </div>
+    );
   return <>
-    <PageHeading eyebrow="QUẢN TRỊ DỮ LIỆU" title="Quản lý dữ liệu" description="Tra cứu và quản lý dữ liệu giá phòng đã ghi nhận." action={<div className="heading-actions">{role === 'admin' && <button className="button button-primary" onClick={() => { setEditingPrice(null); setShowPriceEditor(true); }} disabled={!hotels.length}><Plus size={15} />Thêm giá phòng</button>}{role === 'admin' && <button className="button button-outline" onClick={() => setShowPriceImport(true)} disabled={!hotels.length}><Upload size={15} />Nhập từ file</button>}<button className="button button-outline" onClick={refresh} disabled={source !== 'supabase'}>Làm mới dữ liệu</button></div>} />
-    <div className="data-stats"><Metric label="Bản ghi giá" value={money(priceRecords.length)} note="Bản ghi đã lưu" /><Metric label="Khách sạn" value={money(hotels.length)} note="Danh mục hệ thống" /><Metric label="Bản ghi trùng lặp" value={money(duplicates)} note="Theo khách sạn, loại phòng, ngày" /><Metric label="Thiếu trường bắt buộc" value={money(incomplete)} note="Trong các snapshot hiện có" /></div>
-    <Panel title="Kho dữ liệu giá phòng" subtitle={`${filtered.length} bản ghi phù hợp`} action={<div className="data-actions"><label className="table-search"><Search size={14} /><input value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Tìm kiếm dữ liệu..." /></label><button className="button button-outline" onClick={exportData} disabled={!filtered.length}><Download size={15} />Export CSV</button></div>}>
-      {source !== 'unconfigured' && <div className="read-only-note">{role === 'admin' ? 'Bạn đang quản lý dữ liệu với quyền admin.' : 'Tài khoản user chỉ xem; chỉ admin được thêm, sửa hoặc xóa dữ liệu.'}</div>}
-      <div className="table-wrap"><table><thead><tr><th>KHÁCH SẠN</th><th>THÀNH PHỐ</th><th>HẠNG</th><th>LOẠI PHÒNG</th><th>GIÁ SNAPSHOT</th><th>NGÀY LƯU TRÚ</th><th>NGÀY GHI NHẬN</th><th>NGUỒN</th>{role === 'admin' && <th>THAO TÁC</th>}</tr></thead><tbody>{pageRows.map((row) => <tr key={row.id}><td><b>{row.hotel}</b></td><td>{row.city}</td><td>{row.stars ? `${row.stars} sao` : '—'}</td><td>{row.roomType}</td><td className="money-cell">{money(row.price)} ₫</td><td>{row.stayDate || '—'}</td><td>{row.date}</td><td><span className="source-tag">{displaySource(row.source)}</span></td>{role === 'admin' && <td><div className="row-actions"><button aria-label={`Sửa giá ${row.hotel}`} onClick={() => { setEditingPrice(row); setShowPriceEditor(true); }}><Pencil size={13} /></button><button className="delete-action" aria-label={`Xóa giá ${row.hotel}`} onClick={() => removePrice(row)}><Trash2 size={13} /></button></div></td>}</tr>)}</tbody></table>{pageRows.length === 0 && <EmptyData>Không có snapshot giá phù hợp.</EmptyData>}</div>
-      <Pagination page={page} total={filtered.length} onChange={setPage} />
-    </Panel>
-    {showPriceEditor && <PriceEditor price={editingPrice} hotels={hotels} onClose={() => setShowPriceEditor(false)} onSaved={refresh} notify={notify} />}
-    {showPriceImport && <PriceImportDialog hotels={hotels} existing={priceRecords} onClose={() => setShowPriceImport(false)} onImported={refresh} notify={notify} />}
+    <PageHeading
+      eyebrow="QUẢN TRỊ DỮ LIỆU"
+      title="Quản lý dữ liệu"
+      description={activeTab === 'prices'
+        ? 'Tra cứu và quản lý dữ liệu giá phòng đã ghi nhận.'
+        : 'Kiểm tra chất lượng, thêm/sửa và nhập hàng loạt hiệu quả vận hành tháng (hotel_monthly_performance).'}
+      action={headingAction}
+    />
+    <div style={{ marginBottom: 16 }}>
+      <div className="segmented-toggle" role="tablist" aria-label="Bảng dữ liệu quản trị">
+        <button type="button" role="tab" aria-selected={activeTab === 'prices'} className={activeTab === 'prices' ? 'active' : ''} onClick={() => setActiveTab('prices')}>
+          Giá phòng quan sát ({money(priceRecords.length)})
+        </button>
+        <button type="button" role="tab" aria-selected={activeTab === 'performance'} className={activeTab === 'performance' ? 'active' : ''} onClick={() => setActiveTab('performance')}>
+          Hiệu quả vận hành tháng ({money(performanceRecords.length)})
+        </button>
+      </div>
+    </div>
+    {activeTab === 'prices' ? <>
+      <div className="data-stats"><Metric label="Bản ghi giá" value={money(priceRecords.length)} note="Bản ghi đã lưu" /><Metric label="Khách sạn" value={money(hotels.length)} note="Danh mục hệ thống" /><Metric label="Bản ghi trùng lặp" value={money(duplicates)} note="Theo khách sạn, loại phòng, ngày" /><Metric label="Thiếu trường bắt buộc" value={money(incomplete)} note="Trong các snapshot hiện có" /></div>
+      <Panel title="Kho dữ liệu giá phòng" subtitle={`${filtered.length} bản ghi phù hợp`} action={<div className="data-actions"><label className="table-search"><Search size={14} /><input value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Tìm kiếm dữ liệu..." /></label><button className="button button-outline" onClick={exportData} disabled={!filtered.length}><Download size={15} />Export CSV</button></div>}>
+        {source !== 'unconfigured' && <div className="read-only-note">{role === 'admin' ? 'Bạn đang quản lý dữ liệu với quyền admin.' : 'Tài khoản user chỉ xem; chỉ admin được thêm, sửa hoặc xóa dữ liệu.'}</div>}
+        <div className="table-wrap"><table><thead><tr><th>KHÁCH SẠN</th><th>THÀNH PHỐ</th><th>HẠNG</th><th>LOẠI PHÒNG</th><th>GIÁ SNAPSHOT</th><th>NGÀY LƯU TRÚ</th><th>NGÀY GHI NHẬN</th><th>NGUỒN</th>{role === 'admin' && <th>THAO TÁC</th>}</tr></thead><tbody>{pageRows.map((row) => <tr key={row.id}><td><b>{row.hotel}</b></td><td>{row.city}</td><td>{row.stars ? `${row.stars} sao` : '—'}</td><td>{row.roomType}</td><td className="money-cell">{money(row.price)} ₫</td><td>{row.stayDate || '—'}</td><td>{row.date}</td><td><span className="source-tag">{displaySource(row.source)}</span></td>{role === 'admin' && <td><div className="row-actions"><button aria-label={`Sửa giá ${row.hotel}`} onClick={() => { setEditingPrice(row); setShowPriceEditor(true); }}><Pencil size={13} /></button><button className="delete-action" aria-label={`Xóa giá ${row.hotel}`} onClick={() => removePrice(row)}><Trash2 size={13} /></button></div></td>}</tr>)}</tbody></table>{pageRows.length === 0 && <EmptyData>Không có snapshot giá phù hợp.</EmptyData>}</div>
+        <Pagination page={page} total={filtered.length} onChange={setPage} />
+      </Panel>
+      {showPriceEditor && <PriceEditor price={editingPrice} hotels={hotels} onClose={() => setShowPriceEditor(false)} onSaved={refresh} notify={notify} />}
+      {showPriceImport && <PriceImportDialog hotels={hotels} existing={priceRecords} onClose={() => setShowPriceImport(false)} onImported={refresh} notify={notify} />}
+    </> : (
+      <PerformanceDataPanel
+        notify={notify}
+        showEditor={showPerformanceEditor}
+        editingRecord={editingPerformance}
+        onEdit={(row) => { setEditingPerformance(row); setShowPerformanceEditor(true); }}
+        onCloseEditor={() => setShowPerformanceEditor(false)}
+        showImport={showPerformanceImport}
+        onCloseImport={() => setShowPerformanceImport(false)}
+      />
+    )}
   </>;
 }
 
